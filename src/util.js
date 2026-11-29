@@ -30,7 +30,8 @@ import {ungzip} from 'pako'
 import {reactive} from 'vue'
 
 
-const ansiClass = {91: 'log-error', 92: 'log-debug', 93: 'log-warn'}
+const ansiClass  = {91: 'log-error', 92: 'log-debug', 93: 'log-warn'}
+const levelClass = {E:  'log-error', D:  'log-debug', W:  'log-warn'}
 
 
 const store_timeout = 24 * 60 * 60 * 1000
@@ -222,7 +223,11 @@ class Util {
 
   ansi_class(s) {
     let m = s.match(/\u001b\[(\d+)m/)
-    return m ? (ansiClass[parseInt(m[1])] || '') : ''
+    if (m) return ansiClass[parseInt(m[1])] || ''
+
+    // Without color codes, as on Windows, use the level in the line header
+    m = s.match(/^[\d:-]*:([EWD])[\d ]+:/)
+    return m ? levelClass[m[1]] : ''
   }
 
 
