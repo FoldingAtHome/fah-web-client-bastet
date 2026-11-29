@@ -199,11 +199,13 @@ class Unit {
 
 
   get gpus_text() {
-    let gpus = []
-    let info = this.mach.get_info().gpus || {}
+    let gpus  = []
+    let names = this.unit.gpu_descriptions || {} // Saved with the WU
+    let info  = this.mach.get_info().gpus || {}
 
     for (let gpu of (this.assign.gpus || []))
-      if (gpu in info) gpus.push(info[gpu].description)
+      if (names[gpu]) gpus.push(names[gpu])
+      else if (gpu in info) gpus.push(info[gpu].description)
 
     return gpus.length ? gpus.join(' ') : 'none'
   }
