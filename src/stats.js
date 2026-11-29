@@ -66,8 +66,10 @@ class Stats {
 
     for (let team of this.state.stats.teams || [])
       if (team.team == this.state.team) {
-        if (ateam != undefined) return Object.assign({}, team, ateam)
-        return team
+        let result = Object.assign({}, team, ateam)
+        if (result.logo == 'https://foldingathome.org/logo.png')
+          result.logo = '/logo.png'
+        return result
       }
 
     return {}
