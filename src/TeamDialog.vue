@@ -60,7 +60,7 @@ export default {
   methods: {
     async exec(team, create) {
       this.orig   = Object.assign({}, team)
-      team.logo   = team.logo || 'https://foldingathome.org/logo.png'
+      team.logo   = team.logo || '/logo.png'
       this.team   = team
       this.create = create
       let r = await this.$refs.dialog.exec()
