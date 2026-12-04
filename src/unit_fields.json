@@ -24,6 +24,7 @@
   "Run Time":    {"desc": "Total Work Unit run time"},
   "Base Credit": {"desc": "Work Unit base credit"},
   "Assign Time": {"desc": "Work Unit assignment time in UTC"},
+  "End Time":    {"desc": "Time the Work Unit finished, in UTC"},
   "Number":      {"desc": "Work Unit number assigned by the machine it's on"},
   "Machine":     {"desc": "The name of the machine", "align": "left"},
   "Work Server": {"desc": "Work Server that assigned the Work Unit"},

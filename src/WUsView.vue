@@ -100,7 +100,7 @@ export default {
   computed: {
     columns() {
       return ['Machine', 'Project', 'RCG', 'Core', 'OS', 'Status', 'Progress',
-        'TPF', 'PPD', 'Assign Time']
+        'TPF', 'PPD', 'Assign Time', 'End Time']
     },
 
 

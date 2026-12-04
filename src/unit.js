@@ -111,6 +111,7 @@ const sort_values = {
   run_time:    u => u.run_time_secs,
   base_credit: u => u.assign.credit,
   assign_time: u => to_ms(u.assign.time),
+  end_time:    u => to_ms(u.unit.end_time),
 }
 
 
@@ -309,6 +310,17 @@ class Unit {
   }
 
   get assign_time_title() {return this.util.format_time(this.assign.time)}
+
+
+  get end_time() {
+    let t = this.unit.end_time
+    return t ? this.util.since(t) + ' ago' : ''
+  }
+
+  get end_time_title() {
+    let t = this.unit.end_time
+    return t && this.util.format_time(t)
+  }
 
 
   get deadline_secs() {
