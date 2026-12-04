@@ -121,15 +121,6 @@ class Util {
   isEmpty(o)  {return !Object.keys(o).length}
 
 
-  copy_props(dst, src) {
-    if (src == undefined) return
-
-    for (let key of Object.keys(src))
-      if (src[key] != undefined)
-        dst[key] = src[key]
-  }
-
-
   merge_objs(dst, src) {
     Object.entries(src).map(([k, v]) => {
       if (this.isObject(v) && this.isObject(dst[k])) this.merge_objs(dst[k], v)
