@@ -99,7 +99,7 @@ export default {
 
   computed: {
     columns() {
-      return ['Machine', 'Project', 'Core', 'OS', 'Status', 'Progress',
+      return ['Machine', 'Project', 'RCG', 'Core', 'OS', 'Status', 'Progress',
         'TPF', 'PPD', 'Assign Time']
     },
 
