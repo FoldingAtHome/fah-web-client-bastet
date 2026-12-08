@@ -179,7 +179,14 @@ class API {
 
     } catch (e) {
       console.debug('API error', e)
-      return error(new Response, {error: 'API error: ' + e})
+
+      // fetch() fails with a TypeError when the server cannot be reached
+      let msg = e instanceof TypeError ?
+        'Could not connect to the Folding@home API. Check your internet ' +
+        'connection, and that a firewall or browser extension is not ' +
+        'blocking ' + this.url + '.' : 'API error: ' + e
+
+      return error(new Response, {error: msg})
     }
   }
 
