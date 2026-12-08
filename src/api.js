@@ -167,7 +167,21 @@ class API {
         }
       }
 
-      let r = await fetch(url, config)
+      let r
+      try {
+        r = await fetch(url, config)
+
+      } catch (e) {
+        if (!(e instanceof TypeError)) throw e
+
+        // fetch() fails with a TypeError when the server cannot be reached
+        console.debug('API error', e)
+        return error(new Response, {error:
+          'Could not connect to the Folding@home API. Check your internet ' +
+          'connection, and that a firewall or browser extension is not ' +
+          'blocking ' + this.url + '.'})
+      }
+
       if (r.headers.get('Content-Type') == 'application/json') {
         let content = await r.json()
         if (expire != undefined) await this.cache.set(url, content, r.status)
