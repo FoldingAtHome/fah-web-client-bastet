@@ -416,9 +416,6 @@ Dialog.new-group-dialog(ref="new_group_dialog", buttons="Create")
     justify-content end
     gap var(--gap)
 
-  > .actions
-    opacity 0.4
-
 .new-group-dialog .dialog-body
   display flex
   gap var(--gap)
