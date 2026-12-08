@@ -92,7 +92,8 @@ export default {
         resources: 'Any',
         complete:  false,
         days:      '',
-      }
+      },
+      sort: this.$util.retrieve('fah-wus-sort', 0) || {}
     }
   },
 
@@ -125,6 +126,13 @@ export default {
 
         (!this.filter.complete || unit.wu_progress == 1)
       )
+    },
+
+
+    sorted_wus() {
+      let {field, dir} = this.sort
+      if (!dir || !this.columns.includes(field)) return this.wus
+      return Unit.sort(this.wus, field, dir)
     },
 
 
@@ -201,7 +209,19 @@ export default {
 
   methods: {
     reset() {Object.assign(this.filter, this.default_filter)},
-    format_tpf(tpf) {return tpf ? this.$util.time_interval(tpf) : '???'}
+    format_tpf(tpf) {return tpf ? this.$util.time_interval(tpf) : '???'},
+
+
+    // Cycle ascending, descending then unsorted, as on the Machines page
+    set_sort(field) {
+      let dir = this.sort.field == field ? this.sort.dir : 0
+      dir = dir == 1 ? -1 : (dir == -1 ? 0 : 1)
+      this.sort = dir ? {field, dir} : {}
+
+      try {
+        this.$util.store('fah-wus-sort', this.sort)
+      } catch (e) {}
+    }
   }
 }
 </script>
@@ -311,9 +331,9 @@ export default {
       A log of recent work WUs completed by your machines.
 
     .units-view(:style="Unit.get_column_grid_style(columns, ' 1fr')")
-      UnitHeaders(:columns="columns") Info
+      UnitHeaders(:columns="columns", :sort="sort", @sort="set_sort") Info
 
-      UnitsView(:units="wus", :columns="columns", v-slot="{unit}")
+      UnitsView(:units="sorted_wus", :columns="columns", v-slot="{unit}")
         Button.button-icon(icon="info-circle",
           :route="`/unit/${unit.id}`", title="View Work Unit details")
 </template>
