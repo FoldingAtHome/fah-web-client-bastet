@@ -45,6 +45,11 @@ export default {
     warn()      {return 1 < this.mach.get_group(this.group).failed_wus},
 
 
+    group_name() {
+      return this.group ? `Group ${this.group}` : 'Default Group'
+    },
+
+
     hide() {
       return (this.$adata.config || {}).hide_empty_groups &&
         !this.mach.has_resources(this.group)
@@ -64,8 +69,8 @@ export default {
 .machine-group-header(v-if="header && !hide",
   :style="{'grid-column': `span ${columns.length + 1}`}",
   :class="{error: !!failed, warn: warn}")
-  .group-name.header-subtitle
-    | {{group ? `Group ${group}` : 'Default Group'}}
+  .group-name.header-subtitle(:title="group_name")
+    | {{group_name}}
 
   .group-resources(:title="mach.get_resources(group)")
     | {{mach.get_resources(group, 50)}}
@@ -115,7 +120,8 @@ UnitsView(:units="units", :columns="columns", v-slot="{unit}",
     border 2px solid var(--warn-color) !important
 
   .group-name
-    width 10em
+    min-width 10em
+    max-width 30em
     overflow hidden
     text-overflow ellipsis
 
