@@ -76,9 +76,8 @@ export default {
     linked()       {return this.mach.is_linked()},
     valid_name()   {return /^[\w\.-]{1,64}$/.test(this.name)},
 
-    advanced() {
-      if (this.unlocked) return true
-
+    // Settings that only the advanced view can show
+    uses_advanced() {
       let config = this.config || {}
 
       for (let [name, group] of Object.entries(config.groups || {}))
@@ -86,6 +85,9 @@ export default {
 
       return false
     },
+
+
+    advanced() {return this.unlocked || this.uses_advanced},
 
 
     keys() {
@@ -290,6 +292,12 @@ export default {
 
       this.unlocked = true
       this.$util.store_bool('fah-settings-unlocked', true)
+    },
+
+
+    lock() {
+      this.unlocked = false
+      this.$util.store_bool('fah-settings-unlocked', false)
     }
   }
 }
@@ -370,6 +378,9 @@ Dialog.new-group-dialog(ref="new_group_dialog", buttons="Create")
   .actions
     Button(v-if="!advanced && connected", @click="unlock", icon="lock",
       text="Advanced", title="Unlock advanced settings")
+
+    Button(v-if="unlocked && !uses_advanced && connected", @click="lock",
+      icon="unlock", text="Basic", title="Return to the basic settings")
 </template>
 
 <style lang="stylus">
