@@ -99,6 +99,7 @@ export default {
 
 
     info()    {return this.mach.get_info()},
+    synced()  {return !this.logged_in && !!(this.info || {}).account},
     data()    {return this.mach.get_data()},
     groups()  {return (this.config || {}).groups || {}},
     version() {return this.mach.get_version()},
@@ -222,7 +223,9 @@ export default {
       let config = this.data.config
       if (this.config || !config || this.$util.isEmpty(config)) return
 
-      config = this.logged_in ? {} : this.get_account_config(config)
+      // The account sets user, team, passkey and cause on a linked machine
+      let account = this.logged_in || this.synced
+      config = account ? {} : this.get_account_config(config)
 
       if (!this.data.groups)
         config.groups = {'': this.get_group_config(config)}
@@ -342,7 +345,11 @@ Dialog.new-group-dialog(ref="new_group_dialog", buttons="Create")
 
     fieldset.settings.view-panel(v-if="!logged_in && config")
       legend Account Settings
-      CommonSettings(:config="config", ref="common")
+      p(v-if="synced").
+        This machine is linked to a Folding@home account, which sets its user,
+        team, passkey and cause.  Log in to change them in your account
+        settings.
+      CommonSettings(v-else, :config="config", ref="common")
 
     .view-pane(v-if="connected && config")
       fieldset.view-panel.resource-groups(v-if="advanced")
