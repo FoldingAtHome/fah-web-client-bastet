@@ -368,8 +368,8 @@ Dialog.new-group-dialog(ref="new_group_dialog", buttons="Create")
           :gpus="gpus", :advanced="advanced", :version="version")
 
   .actions
-    Button.button-icon(v-if="!advanced && connected", @click="unlock",
-      icon="lock", title="Unlock advanced settings")
+    Button(v-if="!advanced && connected", @click="unlock", icon="lock",
+      text="Advanced", title="Unlock advanced settings")
 </template>
 
 <style lang="stylus">
