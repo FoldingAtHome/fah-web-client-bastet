@@ -74,6 +74,14 @@ function filter_unit(filter, unit, key1, key2) {
 }
 
 
+function csv_field(v) {
+  if (v == undefined) return ''
+  if (typeof v == 'number' && !isFinite(v)) return ''
+  v = String(v)
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v
+}
+
+
 function format_tpf(tpf) {return tpf ? this.$util.time_interval(tpf) : '???'}
 function format_ppd(ppd) {return isFinite(ppd) ? ppd.toLocaleString() : '???'}
 
@@ -200,6 +208,32 @@ export default {
 
 
   methods: {
+    export_csv() {
+      const header = ['Machine', 'Number', 'Project', 'Run', 'Clone', 'Gen',
+        'Core', 'OS', 'Status', 'Progress', 'TPF (s)', 'PPD', 'Base Credit',
+        'Run Time (s)', 'Assign Time', 'End Time', 'Resources', 'Group',
+        'Work Server', 'ID']
+
+      const rows = this.wus.map(u => [
+        u.machine, u.number, u.project, u.run, u.clone, u.gen, u.core,
+        u.os_title, u.status_title, u.wu_progress, u.tpf_secs, u.ppd_raw,
+        u.assign.credit, u.run_time_secs, u.assign.time, u.unit.end_time,
+        u.resources, u.group_name, u.work_server, u.id
+      ])
+
+      const text = [header, ...rows]
+        .map(row => row.map(csv_field).join(',')).join('\r\n') + '\r\n'
+      const ts   = this.$util.timestamp()
+      const blob = new Blob([text], {type: 'text/csv'})
+      const url  = URL.createObjectURL(blob)
+      const a    = document.createElement('a')
+      a.href     = url
+      a.download = `fah-wus-${ts}.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+    },
+
+
     reset() {Object.assign(this.filter, this.default_filter)},
     format_tpf(tpf) {return tpf ? this.$util.time_interval(tpf) : '???'}
   }
@@ -307,8 +341,12 @@ export default {
               awarded by Folding@home.
           td(colspan="3") {{credit_estimated_sum}}
 
-    HelpBalloon.header-title(name="Recent Work Unit History"): p.
-      A log of recent work WUs completed by your machines.
+    .wu-history-title
+      HelpBalloon.header-title(name="Recent Work Unit History"): p.
+        A log of recent work WUs completed by your machines.
+
+      Button.button-icon(icon="download", @click="export_csv",
+        title="Export work unit history as CSV", :disabled="!wus.length")
 
     .units-view(:style="Unit.get_column_grid_style(columns, ' 1fr')")
       UnitHeaders(:columns="columns") Info
@@ -334,6 +372,11 @@ export default {
 
       td.actions
         padding 0 var(--gap)
+
+    .wu-history-title
+      display flex
+      align-items center
+      gap var(--gap)
 
     .wu-stats
       td, th
