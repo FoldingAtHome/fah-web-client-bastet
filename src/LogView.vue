@@ -27,6 +27,10 @@
 -->
 
 <script>
+// Most lines rendered to keep a selection intact
+const max_rendered = 10000
+
+
 export default {
   name: 'LogView',
   props: ['mach', 'query'],
@@ -43,14 +47,24 @@ export default {
       scroll_percent: 0,
       log_top: 0,
       scroll_ratio: 0,
-      top_line: 0
+      top_line: 0,
+      selected: null
     }
   },
 
 
   watch: {
     count()  {this.update()},
-    follow() {this.scroll_to_end()}
+    follow() {this.scroll_to_end()},
+
+    // Removing lines can move the selection without a selectionchange event
+    visible_lines() {this.$nextTick(this.selection_change)},
+
+    // Line indices change
+    search()   {this.selected = null},
+    errors()   {this.selected = null},
+    warnings() {this.selected = null},
+    'log.length'(length, old) {if (length < old) this.selected = null}
   },
 
 
@@ -98,14 +112,35 @@ export default {
     },
 
 
-    start() {
-      let s = Math.min(Math.max(this.top_line - this.view_lines, 0), this.count)
-      console.log('start', s)
-      return s
+    // Rendered lines.  Only a few screens of lines are rendered, but the
+    // selected lines are kept too.  Otherwise the browser loses the selection
+    // when its first or last line scrolls out, and copies only what is
+    // rendered.
+    range() {
+      let lh    = this.line_height
+      let start = Math.min(Math.max(this.top_line - this.view_lines, 0),
+                           this.count)
+      let end   = Math.min(this.top_line + this.view_lines * 2, this.count)
+      let sel   = this.selected
+
+      // A caret's line is not kept while following new lines
+      if (sel && sel[1] < this.count && !(sel[2] && this.follow)) {
+        let s = Math.min(start, sel[0])
+        let e = Math.max(end,   sel[1] + 1)
+
+        // Only if content_offset can place the lines, give or take a line
+        let offset = this.log_top - (this.top_line - s + 1) * lh
+        if (e - s <= max_rendered && -2 * lh <= offset &&
+            offset + (e - s) * lh <= this.wrapper_height + 2 * lh)
+          return [s, e]
+      }
+
+      return [start, end]
     },
 
 
-    end() {return Math.min(this.top_line + this.view_lines * 2, this.count)},
+    start() {return this.range[0]},
+    end()   {return this.range[1]},
     view_lines()     {return Math.floor(this.view_height / this.line_height)},
     wrapper_height() {return Math.min(2000000, this.line_height * this.count)},
 
@@ -137,11 +172,17 @@ export default {
     this.line_height = e.getBoundingClientRect().height
     log.removeChild(e)
 
+    document.addEventListener('selectionchange', this.selection_change)
+    this.$watch(() => this.mach.get_data().log, () => this.selected = null)
+
     this.update()
   },
 
 
-  unmounted() {this.mach.log_enable(false)},
+  unmounted() {
+    document.removeEventListener('selectionchange', this.selection_change)
+    this.mach.log_enable(false)
+  },
 
 
   methods: {
@@ -162,6 +203,70 @@ export default {
       a.download = `fah-client-${name}-${ts}.log`
       a.click()
       URL.revokeObjectURL(url)
+    },
+
+
+    line_index(node) {
+      let e = node && (node.nodeType == 1 ? node : node.parentElement)
+      let line = e && e.closest('.log-line[data-line]')
+      if (line && this.$refs.log.contains(line))
+        return parseInt(line.dataset.line)
+    },
+
+
+    // The line of a selection end.  Positions between lines map to the next
+    // line and positions outside the log to the first or last rendered line.
+    line_of(node, offset) {
+      let lines = this.$refs.content.children
+      if (!lines.length) return
+
+      // -1, 0 or 1 if the position is before, at or after the start of line i
+      let range = document.createRange()
+      let compare = i => {
+        range.setStart(lines[i], 0)
+        range.collapse(true)
+        return range.comparePoint(node, offset)
+      }
+
+      if (!this.$refs.log.contains(node))
+        return parseInt(lines[compare(0) <= 0 ? 0 : lines.length - 1]
+                        .dataset.line)
+
+      let i = this.line_index(node)
+      if (i != undefined) return i
+
+      let lo = 0, hi = lines.length - 1
+
+      while (lo < hi) {
+        let mid = (lo + hi) >> 1
+        if (compare(mid) <= 0) hi = mid
+        else lo = mid + 1
+      }
+
+      return parseInt(lines[lo].dataset.line)
+    },
+
+
+    // Records the lines of a selection or caret in the log
+    selection_change() {
+      let log = this.$refs.log
+      let sel = document.getSelection()
+
+      if (!log || !this.$refs.content || !sel.rangeCount ||
+          !(log.contains(sel.anchorNode) || log.contains(sel.focusNode)) ||
+          (sel.isCollapsed && this.line_index(sel.anchorNode) == undefined))
+        return this.selected = null
+
+      let a     = this.line_of(sel.anchorNode, sel.anchorOffset)
+      let b     = this.line_of(sel.focusNode,  sel.focusOffset)
+      let lo    = Math.min(a, b)
+      let hi    = Math.max(a, b)
+      let caret = sel.isCollapsed
+      let old   = this.selected
+
+      if (isNaN(lo)) this.selected = null
+      else if (!old || old[0] != lo || old[1] != hi || old[2] != caret)
+        this.selected = [lo, hi, caret]
     },
 
 
@@ -249,9 +354,10 @@ export default {
 
       .log-wrapper(v-else, ref="wrap",
         :style="{height: wrapper_height + 'px'}")
-        .log-content(:style="{'padding-top': content_offset + 'px'}")
-          .log-line(v-for="line in visible_lines", :class="line[2]",
-            v-html="line[1]")
+        .log-content(ref="content",
+          :style="{'padding-top': content_offset + 'px'}")
+          .log-line(v-for="(line, i) in visible_lines", :key="line[0]",
+            :data-line="start + i", :class="line[2]", v-html="line[1]")
 </template>
 
 <style lang="stylus">
