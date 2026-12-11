@@ -107,6 +107,12 @@ fieldset.settings.view-panel
       Empty resource groups will still display under machine settings.
     input(v-model="config.hide_empty_groups", type="checkbox")
 
+  .setting.hide-disconnected-setting
+    HelpBalloon(name="Hide Disconnected"): p.
+      Hides machines on the Machines view that are not connected.
+      The machine Web Control is connected to directly is always shown.
+    input(v-model="config.hide_disconnected", type="checkbox")
+
   .columns-setting
     HelpBalloon(name="Work Unit Columns"): p.
       Drag and drop columns to change their position and visibility.

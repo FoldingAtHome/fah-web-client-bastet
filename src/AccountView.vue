@@ -34,6 +34,7 @@ function copy_config(config = {}) {
     wide:              !!config.wide,
     compact:           !!config.compact,
     hide_empty_groups: !!config.hide_empty_groups,
+    hide_disconnected: !!config.hide_disconnected,
   }
 }
 
