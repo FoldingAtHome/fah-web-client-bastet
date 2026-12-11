@@ -44,7 +44,8 @@ class Node extends Sock {
   }
 
 
-  is_loading() {return this.state.loading}
+  is_loading()    {return this.state.loading}
+  is_connecting() {return this.state.connecting}
 
 
   async _mach_add(msg) {
@@ -142,6 +143,8 @@ class Node extends Sock {
     if (!this.state.active) return
 
     console.log('Account closed')
+    clearTimeout(this.connect_timer)
+    this.state.connecting = true
 
     for (let mach of this.ctx.$machs)
       if (!mach.is_direct())
@@ -159,6 +162,11 @@ class Node extends Sock {
 
   async _login() {
     setTimeout(() => this.state.loading = false, 8000)
+
+    // Give the machines time to connect after the account does
+    clearTimeout(this.connect_timer)
+    this.connect_timer =
+      setTimeout(() => this.state.connecting = false, 8000)
 
     // Compute account ID
     let apub = this.util.base64_decode(this.ctx.$adata.pubkey)
@@ -186,8 +194,10 @@ class Node extends Sock {
     if (this.state.active) await this.logout()
     if (!this.ctx.$adata.node) return
 
-    this.state.active  = true
-    this.state.loading = true
+    this.state.active     = true
+    this.state.loading    = true
+    this.state.connecting = true
+    clearTimeout(this.connect_timer)
 
     // Import private key for decryption and signing
     let secret  = this.ctx.$account.secret

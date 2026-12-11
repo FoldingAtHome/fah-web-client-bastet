@@ -49,7 +49,33 @@ export default {
 
   computed: {
     machs()   {return Array.from(this.$machs).sort(mach_cmp)},
-    compact() {return (this.$adata.config || {}).compact}
+    compact() {return (this.$adata.config || {}).compact},
+
+
+    hide_disconnected() {
+      // Not until machines had time to connect
+      return (this.$adata.config || {}).hide_disconnected &&
+        !this.$node.is_connecting()
+    },
+
+
+    shown() {
+      return this.machs
+        .filter(mach => !mach.is_hidden() && !this.is_left_out(mach))
+    },
+
+
+    hidden_count() {return this.machs.filter(this.is_left_out).length}
+  },
+
+
+  methods: {
+    is_left_out(mach) {
+      // The direct machine and its copy from the account are handled by
+      // Machine.is_hidden()
+      return this.hide_disconnected && !mach.is_connected() &&
+        !mach.is_direct() && !mach.is_hidden()
+    }
   }
 }
 </script>
@@ -90,9 +116,13 @@ export default {
                     :disabled="$machs.is_empty",
                     title="Pause folding on all machines")
 
-    MachinesTable(v-if="compact && !$machs.is_empty", :machs="machs")
+        .hidden-machines(v-if="hidden_count")
+          | {{hidden_count}} disconnected
+          | machine{{hidden_count == 1 ? '' : 's'}} hidden
 
-    template(v-else, v-for="mach in machs")
+    MachinesTable(v-if="compact && shown.length", :machs="shown")
+
+    template(v-else, v-for="mach in shown")
       MachineView(v-if="!mach.is_hidden()", :mach="mach")
 </template>
 
@@ -118,6 +148,11 @@ export default {
         justify-content end
         display flex
         gap var(--gap)
+
+    .hidden-machines
+      padding var(--gap)
+      text-align center
+      opacity 0.7
 
 @media (max-width 600px)
   .machines-view .view-body
