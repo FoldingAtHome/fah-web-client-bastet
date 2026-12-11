@@ -75,6 +75,7 @@ export default {
     frames()    {return this.positions ? this.positions.length : 0},
     atoms()     {return this.topology ? this.topology.atoms.length : 0},
     drawable()  {return !!(this.atoms && this.frames)},
+    playing()   {return this.wiggle && !this.pause},
 
     // An empty topology means the core had nothing to visualize
     message() {
@@ -173,6 +174,18 @@ export default {
 
     next_frame() {this.change_frame(this.frame + 1)},
     prev_frame() {this.change_frame(this.frame - 1)},
+
+
+    toggle_frames() {
+      if (this.frames < 2 || this.scene == undefined) return
+      this.wiggle = !this.playing
+
+      // render() only advances frames while rotation is not paused
+      if (this.wiggle && this.pause) {
+        this.pause = false
+        this.clock.start()
+      }
+    },
 
 
     graphics() {
@@ -535,7 +548,7 @@ export default {
       case 'ArrowUp':    this.zoom_in();    break
       case 'ArrowDown':  this.zoom_out();   break
 
-      case 'w': this.wiggle = !this.wiggle; break
+      case 'w': this.toggle_frames(); break
 
       case '1': case '2': case '3':
         this.set_draw_type(parseInt(e.key))
@@ -607,6 +620,9 @@ export default {
       Button(@click="prev_frame", icon="chevron-left")
       span.frames {{frames ? frame + 1 : 0}} of {{frames}}
       Button(@click="next_frame", icon="chevron-right")
+      Button(@click="toggle_frames", :icon="playing ? 'pause' : 'play'",
+        :disabled="frames < 2",
+        :title="playing ? 'Stop frames' : 'Play frames'")
 
     .control
       Button(text="Close", icon="times", @click="close")
