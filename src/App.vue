@@ -235,7 +235,7 @@ export default {
 
     async pause() {
       let state = await this.confirm_pause()
-      if (state == 'pause' || state == 'finish')
+      if (state == 'pause' || state == 'finish' || state == 'fold')
         this.$machs.set_state(state)
     }
   }
