@@ -35,13 +35,14 @@ import LoginDialog      from './LoginDialog.vue'
 import ConnectDialog    from './ConnectDialog.vue'
 import ChartsDialog     from './ChartsDialog.vue'
 import MachineMenu      from './MachineMenu.vue'
+import WebControlDialog from './WebControlDialog.vue'
 import {watchEffect}    from 'vue'
 
 
 export default {
   components: {
     Pacify, PauseDialog, NewAccountDialog, MessageDialog, LoginDialog,
-    ConnectDialog, ChartsDialog, MachineMenu
+    ConnectDialog, ChartsDialog, MachineMenu, WebControlDialog
   },
 
 
@@ -248,6 +249,7 @@ router-view(v-slot="{Component}")
     component(:is="Component")
 
 Pacify(ref="pacify")
+WebControlDialog
 PauseDialog(ref="pause_dialog")
 NewAccountDialog(ref="new_account_dialog")
 MessageDialog(ref="message_dialog")
