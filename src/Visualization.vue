@@ -263,6 +263,9 @@ export default {
       e.addEventListener('mouseup',   this.on_mouse_up,    false)
       e.addEventListener('mousemove', this.on_mouse_move,  false)
       e.addEventListener('wheel',     this.on_mouse_wheel, false)
+      e.addEventListener('touchstart',  this.on_touch, {passive: false})
+      for (let t of ['touchmove', 'touchend', 'touchcancel'])
+        e.addEventListener(t, this.on_touch, false)
     },
 
 
@@ -270,7 +273,7 @@ export default {
       if (this.scene == undefined) return
       this.animate = window.requestAnimationFrame(this.render)
 
-      if (!this.dragging && !this.pause) {
+      if (!this.dragging && !this.touch && !this.pause) {
         let delta = this.clock.getDelta()
         this.rotate(-delta / 5, 0)
 
@@ -585,6 +588,39 @@ export default {
     on_mouse_wheel(e) {
       if (e.deltaY < 0) this.zoom_in()
       else this.zoom_out()
+    },
+
+
+    on_touch(e) {
+      if (e.type == 'touchstart') e.preventDefault()
+
+      let t = e.targetTouches
+      let prev = this.touch
+
+      if (!t.length) {
+        this.touch = undefined
+        this.clock.start()
+        return
+      }
+
+      if (t.length == 1) {
+        let p = {x: t[0].clientX, y: t[0].clientY}
+        if (e.type == 'touchmove' && prev && prev.x != undefined)
+          this.rotate(toRadians(p.x - prev.x), toRadians(p.y - prev.y))
+        this.touch = p
+        return
+      }
+
+      if (t.length == 2) {
+        let distance = Math.hypot(
+          t[1].clientX - t[0].clientX, t[1].clientY - t[0].clientY)
+        if (e.type == 'touchmove' && prev && prev.distance && distance)
+          this.zoom(prev.distance / distance)
+        this.touch = {distance}
+        return
+      }
+
+      this.touch = {}
     }
   }
 }
@@ -628,12 +664,16 @@ export default {
     flex 1
     position relative
 
+    canvas
+      touch-action none
+
   .message
     position absolute
     width 100%
     padding 100px var(--gap)
     text-align center
     font-size 200%
+    pointer-events none
 
   .controls
     position absolute
