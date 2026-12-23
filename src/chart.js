@@ -164,11 +164,23 @@ class Chart {
       y: series.reduce((max, s) => Math.max(s.max.y, max), -Infinity)
     }
 
+    if (isFinite(this.min.y) && this.min.y == this.max.y) {
+      const pad = Math.max(1, Math.abs(this.min.y) * 0.1)
+      this.min.y -= pad
+      this.max.y += pad
+    }
+
     // Scale
     const off  = this.config.offsets
     this.scale = {
       x: (this.width  - off.left - off.right)  / (this.max.x - this.min.x),
       y: (this.height - off.top  - off.bottom) / (this.min.y - this.max.y)
+    }
+    if (!this.scale.x || !isFinite(this.scale.x) ||
+        !this.scale.y || !isFinite(this.scale.y)) {
+      delete this.matrix
+      delete this.inverse
+      return
     }
 
     // Matrix
@@ -192,6 +204,9 @@ class Chart {
     this.resizeObserver.disconnect()
 
     delete this.marker
+    delete this.nearest
+    delete this.inverse
+    this.scene = []
   }
 
 
@@ -204,6 +219,9 @@ class Chart {
     this._height = this.height
 
     this.marker = []
+    this.scene  = []
+    delete this.nearest
+    delete this.inverse
 
     // Events
     this.canvas.addEventListener('mousemove',  this.on_mousemove)
@@ -352,7 +370,12 @@ class Chart {
     if (!this.active) return
 
     this.compute_dims()
-    if (!isFinite(this.scale.x) || !isFinite(this.scale.y)) return
+    if (!this.inverse) {
+      this.scene = []
+      delete this.nearest
+      this.draw_marker()
+      return this.update()
+    }
 
     let group = this.scene = []
 
@@ -396,7 +419,7 @@ class Chart {
 
 
   on_mousemove(event) {
-    if (!this.active) return
+    if (!this.active || !this.inverse) return
     let pt = {x: event.offsetX, y: event.offsetY}
     if (!pt.x && !pt.y) return
     this.nearest = this.find_nearest_point(pt)
