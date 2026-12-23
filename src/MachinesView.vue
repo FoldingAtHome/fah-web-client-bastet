@@ -47,8 +47,51 @@ export default {
   components: {MachineView, MachinesTable},
 
 
+  data() {
+    return {
+      inactive_first:
+        this.$util.retrieve_bool('fah-machines-inactive-first', 0)
+    }
+  },
+
+
+  watch: {
+    inactive_first(value) {
+      try {
+        this.$util.store_bool('fah-machines-inactive-first', value)
+      } catch (e) {}
+    }
+  },
+
+
   computed: {
-    machs()   {return Array.from(this.$machs).sort(mach_cmp)},
+    visible_machs() {
+      return Array.from(this.$machs).filter(mach => !mach.is_hidden())
+        .sort(mach_cmp)
+    },
+
+
+    inactive_machs() {
+      if (!this.inactive_first) return new Set()
+      return new Set(this.visible_machs
+        .filter(mach => !mach.is_active())
+        .map(mach => mach.get_id()))
+    },
+
+
+    machs() {
+      if (!this.inactive_first) return this.visible_machs
+
+      let inactive = []
+      let active   = []
+      for (let mach of this.visible_machs)
+        (this.inactive_machs.has(mach.get_id()) ? inactive : active)
+          .push(mach)
+
+      return [...inactive, ...active]
+    },
+
+
     compact() {return (this.$adata.config || {}).compact}
   }
 }
@@ -90,10 +133,16 @@ export default {
                     :disabled="$machs.is_empty",
                     title="Pause folding on all machines")
 
-    MachinesTable(v-if="compact && !$machs.is_empty", :machs="machs")
+        label.inactive-first(
+          title="Show disconnected machines and machines with no unpaused units first")
+          input(type="checkbox", v-model="inactive_first")
+          span Inactive first
 
-    template(v-else, v-for="mach in machs")
-      MachineView(v-if="!mach.is_hidden()", :mach="mach")
+    MachinesTable(v-if="compact && !$machs.is_empty", :machs="machs",
+      :inactive_machs="inactive_machs")
+
+    template(v-else)
+      MachineView(v-for="mach in machs", :key="mach.get_id()", :mach="mach")
 </template>
 
 <style lang="stylus">
@@ -116,8 +165,23 @@ export default {
 
       .machines-actions
         justify-content end
+        align-items center
         display flex
+        flex-wrap wrap
         gap var(--gap)
+
+    .inactive-first
+      display flex
+      flex-wrap wrap
+      align-items center
+      justify-content flex-end
+      align-self flex-end
+      gap 0.35em
+      margin 0.25em var(--gap)
+      cursor pointer
+
+      input
+        margin 0
 
 @media (max-width 600px)
   .machines-view .view-body

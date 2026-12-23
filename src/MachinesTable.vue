@@ -34,7 +34,7 @@ import GroupRow from './group-row.js'
 
 export default {
   name: 'MachinesTable',
-  props: ['machs'],
+  props: ['machs', 'inactive_machs'],
 
 
   data() {
@@ -61,8 +61,18 @@ export default {
 
     sorted_rows() {
       let {field, dir} = this.sort
-      if (!dir || !this.columns.includes(field)) return this.rows
-      return Unit.sort(this.rows, field, dir)
+      let rows = !dir || !this.columns.includes(field) ? this.rows :
+        Unit.sort(this.rows, field, dir)
+
+      if (!this.inactive_machs || !this.inactive_machs.size) return rows
+
+      let inactive = []
+      let active   = []
+      for (let row of rows)
+        (this.inactive_machs.has(row.mach.get_id()) ? inactive : active)
+          .push(row)
+
+      return [...inactive, ...active]
     }
   },
 
