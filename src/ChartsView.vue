@@ -134,7 +134,7 @@ export default {
   },
 
 
-  beforeUnmount() {this.chart.stop()},
+  beforeUnmount() {this.clear()},
 
 
   methods: {

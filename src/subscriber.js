@@ -92,6 +92,7 @@ class Subscriber {
 
   async _subscribe() {
     await this._cache_load()
+    if (!this.has_subscribers) return
     if (!this.sock.connected) return this.sock.connect()
     if (this.subscribed) return
 
