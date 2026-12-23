@@ -53,6 +53,10 @@ export default {
   },
 
 
+  beforeMount() {this.$account.observe_width()},
+  beforeUnmount() {this.$account.unobserve_width()},
+
+
   mounted() {
     this.$ctx.$root = this.$root
 
