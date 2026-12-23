@@ -26,11 +26,19 @@
 
 \******************************************************************************/
 
-import {reactive} from 'vue'
-import Unit       from './unit.js'
+import {reactive, ref} from 'vue'
+import Unit            from './unit.js'
 
 
 function get_redirect() {return location.href.replace(/\/?#.*$/, '')}
+
+
+function get_width_tier() {
+  const width = document.body.clientWidth
+  if (width <= 520) return 'minimal'
+  if (width <= 800) return 'default'
+  return 'wide'
+}
 
 
 class Account {
@@ -40,6 +48,8 @@ class Account {
     this.crypto   = ctx.$crypto
     this.provider = this.util.retrieve('fah-provider', 0)
     this.data     = reactive({})
+
+    this._width_tier = ref()
 
     this._secret_load()
   }
@@ -54,9 +64,38 @@ class Account {
   }
 
 
+  observe_width() {
+    if (this._width_observer || typeof ResizeObserver == 'undefined') return
+
+    this._width_tier.value = get_width_tier()
+    this._width_observer = new ResizeObserver(() => {
+      if (this._width_frame != null ||
+          this._width_tier.value == get_width_tier()) return
+
+      // Changing columns can resize the body again during observer delivery.
+      this._width_frame = requestAnimationFrame(() => {
+        this._width_frame = null
+        this._width_tier.value = get_width_tier()
+      })
+    })
+    this._width_observer.observe(document.body)
+  }
+
+
+  unobserve_width() {
+    if (!this._width_observer) return
+    this._width_observer.disconnect()
+    this._width_observer = null
+    if (this._width_frame != null) cancelAnimationFrame(this._width_frame)
+    this._width_frame = null
+    this._width_tier.value = undefined
+  }
+
+
   get_columns() {
-    if (document.body.clientWidth <= 520) return Unit.minimal_columns
-    if (document.body.clientWidth <= 800) return Unit.default_columns
+    const tier = this._width_tier.value || get_width_tier()
+    if (tier == 'minimal') return Unit.minimal_columns
+    if (tier == 'default') return Unit.default_columns
     let columns = (this.data.config || {}).columns
     return (columns && columns.length) ?
       columns.filter(Unit.has_field) : Unit.default_columns
