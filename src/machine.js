@@ -326,7 +326,7 @@ class Machine {
   }
 
 
-  async _viz_get_frames(unit) {
+  async _viz_get_frames(unit, current) {
     const data = this.get_data()
     if (!data.viz) data.viz = {}
 
@@ -335,7 +335,9 @@ class Machine {
 
     if (!viz.topology) {
       let key = 'viz/' + unit + '/topology'
-      viz.topology = await this.cache.get(key, 0)
+      let topology = await this.cache.get(key, 0)
+      if (!current()) return
+      viz.topology = topology
     }
 
     if (!viz.frames) viz.frames = []
@@ -345,6 +347,7 @@ class Machine {
         if (viz.frames[i]) break
         let key = 'viz/' + unit + '/frames/' + i
         let frame = await this.cache.get(key, 0)
+        if (!current()) return
         if (!frame) break
         viz.frames[i] = frame
       }
@@ -364,10 +367,17 @@ class Machine {
 
 
   async _send_viz_enable() {
-    if (!this.is_connected()) return
-    const unit  = this.vizUnit
-    const frame = await this._viz_get_frames(unit)
-    this.send_command('viz', {unit, frame})
+    // Invalidate stale in-flight requests
+    const token = this.vizToken = Symbol()
+    const conn = this.get_conn()
+    if (!this.is_connected() || !conn) return
+
+    const unit = this.vizUnit
+    const current = () =>
+      this.vizToken === token && this.is_connected() && conn === this.get_conn()
+
+    const frame = unit ? await this._viz_get_frames(unit, current) : 0
+    if (current()) this.send_command('viz', {unit, frame})
   }
 
 
