@@ -385,7 +385,19 @@ class Util {
 
 
   timeout_time(t, offset) {
-    return this.format_time(new Date(t).getTime() + offset * 1000)
+    if (typeof t != 'string' && typeof t != 'number') {
+      try { Date.prototype.getTime.call(t) } catch { return }
+    }
+    if (typeof offset != 'string' && typeof offset != 'number') return
+    if (typeof offset == 'string' && !offset.trim()) return
+
+    let secs = Number(offset)
+    if (!Number.isFinite(secs) || secs < 0) return
+
+    let end = new Date(t).getTime() + secs * 1000
+    if (!Number.isFinite(new Date(end).getTime())) return
+
+    return this.format_time(end)
   }
 
 
