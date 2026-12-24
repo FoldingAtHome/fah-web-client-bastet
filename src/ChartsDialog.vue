@@ -76,11 +76,23 @@ Dialog.charts-dialog(ref="dialog", :buttons="['Ok']", width="90vw",
 
     .chart-modes, .chart-sources
       display flex
-      gap 4px
+      align-items center
+      gap clamp(2px, 1vw, 4px)
+      min-width 0
+
+      input
+        margin 0
+        flex-shrink 0
 
       label
-        margin-right 8px
+        margin-right clamp(4px, 1.5vw, 8px)
         width 4em
+
+        &:first-child
+          flex-shrink 0
+
+        &:last-child
+          margin-right 0
 
   .charts-view
     width 100%
