@@ -316,13 +316,21 @@ class Unit {
   }
 
 
-  get deadline_time() {
-    return this.util.timeout_time(this.assign.time, this.assign.deadline)
+  _timeout_title(field, offset) {
+    let time = this.util.timeout_time(this.assign.time, offset)
+    if (!time) return
+
+    return `${Unit.get_field_desc(field)} (${time} UTC)`
   }
 
 
-  get timeout_time() {
-    return this.util.timeout_time(this.assign.time, this.assign.timeout)
+  get deadline_title() {
+    return this._timeout_title('Deadline', this.assign.deadline)
+  }
+
+
+  get timeout_title() {
+    return this._timeout_title('Timeout', this.assign.timeout)
   }
 
 
