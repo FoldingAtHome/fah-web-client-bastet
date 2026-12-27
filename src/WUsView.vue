@@ -90,6 +90,7 @@ export default {
         os:        'Any',
         state:     'Any',
         resources: 'Any',
+        group:     'Any',
         complete:  false,
         days:      '',
       }
@@ -118,6 +119,8 @@ export default {
         filter_unit(this.filter, unit, 'os',       'os_title') &&
         filter_unit(this.filter, unit, 'state'               ) &&
         filter_unit(this.filter, unit, 'resources'           ) &&
+        (this.filter.group === 'Any' ||
+          this.filter.group === ':' + (unit.group || '')) &&
         (!this.filter.days || !isFinite(this.filter.days) || (() => {
         let time = unit.unit.end_time || unit.assign.time
         return to_days(new Date()) - to_days(time) <= days
@@ -134,6 +137,17 @@ export default {
     oses()      {return unique_values(this.all_wus, 'os_title')},
     states()    {return unique_values(this.all_wus, 'state')},
     resources() {return unique_values(this.all_wus, 'resources')},
+
+    groups() {
+      let names = new Set(this.all_wus.map(unit => unit.group || ''))
+      return Array.from(names, name => ({
+        value: ':' + name,
+        label: !name ? 'Default' :
+          name === 'Any' || name === 'Default' || name.startsWith('"') ?
+            JSON.stringify(name) : name,
+      })).sort((a, b) => a.label < b.label ? -1 : a.label > b.label ? 1 : 0)
+    },
+
     tpf_min()   {return this.format_tpf(array_min(this.wus, 'tpf_secs'))},
     tpf_max()   {return this.format_tpf(array_max(this.wus, 'tpf_secs'))},
     tpf_avg()   {return this.format_tpf(array_avg(this.wus, 'tpf_secs'))},
@@ -223,6 +237,7 @@ export default {
           th OS
           th State
           th Resources
+          th Group
           th Within
           th Complete
           th.actions Actions
@@ -258,6 +273,11 @@ export default {
             select(v-model="filter.resources")
               option(value="Any") Any
               option(v-for="r in resources", :value="r") {{r}}
+
+          td
+            select(v-model="filter.group")
+              option(value="Any") Any
+              option(v-for="g in groups", :key="g.value", :value="g.value") {{g.label}}
 
           td(title="Only include units within this number of days.")
             input(v-model="filter.days", type=number, placeholder="days",
