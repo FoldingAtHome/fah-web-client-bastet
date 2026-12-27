@@ -28,6 +28,12 @@
 
 import {ungzip} from 'pako'
 import {reactive} from 'vue'
+import {t, has} from './i18n'
+
+
+// Translate a known label, keeping the English text when the locale has no
+// entry for it.
+function tr(key, fallback) {return has(key) ? t(key) : fallback}
 
 
 const ansiClass = {91: 'log-error', 92: 'log-debug', 93: 'log-warn'}
@@ -380,7 +386,7 @@ class Util {
 
   format_timeout(t, offset) {
     t = (new Date(t).getTime() - new Date().getTime()) / 1000 + offset
-    return t < 0 ? 'Expired' : this.time_interval(t)
+    return t < 0 ? tr('common.expired', 'Expired') : this.time_interval(t)
   }
 
 

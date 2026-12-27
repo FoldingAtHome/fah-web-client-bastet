@@ -40,7 +40,7 @@ export default {
     ProgressBar(v-if="unit.progress != undefined", :progress="unit.progress")
   router-link(v-else-if="field == 'Machine' && unit.mach",
     :to="'/' + unit.mach.get_url('/details')",
-    title="View Machine details") {{unit.machine}}
+    :title="$t('machine.details')") {{unit.machine}}
   div(v-else, v-html="unit.get_field_content(field)")
 </template>
 

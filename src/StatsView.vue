@@ -44,6 +44,73 @@ export default {
       for (let team of this.$adata.teams || [])
         if (team.team == this.team.team) return true
       return false
+    },
+
+
+    // Pre-formatted strings.  Keeping the ${} substitution here keeps the
+    // Pug templates to one line per label.
+    user_rank() {
+      return this.stats.rank == undefined ? '' :
+        this.$t('stats.rank', {rank: this.stats.rank.toLocaleString()})
+    },
+
+    team_rank() {
+      return this.team.trank == undefined ? '' :
+        this.$t('stats.rank', {rank: this.team.trank.toLocaleString()})
+    },
+
+    user_top() {
+      let level = this.top(this.stats.rank)
+      return level ? this.$t('stats.top', {level}) :
+        this.$t('stats.unranked')
+    },
+
+    team_top() {
+      let level = this.top(this.team.trank)
+      return level ? this.$t('stats.teamTop', {level}) :
+        this.$t('stats.teamUnranked')
+    },
+
+    user_points() {
+      return this.$t('stats.points',
+        {points: (this.stats.score || 0).toLocaleString()})
+    },
+
+    user_wus() {
+      return this.$t('stats.wus',
+        {wus: (this.stats.wus || 0).toLocaleString()})
+    },
+
+    team_points() {
+      return this.$t('stats.teamPoints',
+        {points: (this.team.tscore || 0).toLocaleString()})
+    },
+
+    team_wus() {
+      return this.$t('stats.teamWus',
+        {wus: (this.team.twus || 0).toLocaleString()})
+    },
+
+    contrib_points() {
+      return this.$t('stats.contribPoints', {
+        points:  (this.team.score || 0).toLocaleString(),
+        percent: this.tpercent(this.team.score, this.team.tscore),
+      })
+    },
+
+    contrib_wus() {
+      return this.$t('stats.contribWus', {
+        wus:     (this.team.wus || 0).toLocaleString(),
+        percent: this.tpercent(this.team.wus, this.team.twus),
+      })
+    },
+
+    active_7() {
+      return this.$t('stats.active7', {n: this.stats.active_7})
+    },
+
+    active_50() {
+      return this.$t('stats.active50', {n: this.stats.active_50})
     }
   },
 
@@ -79,28 +146,27 @@ export default {
           a(v-if="stats.id", :href="$stats.url + '/donor/id/' + stats.id",
             target="_blank") {{stats.name}}
           span(v-else-if="stats.name") {{stats.name}}
-          span(v-else) Anonymous
+          span(v-else) {{$t('stats.anonymous')}}
 
-        .user-rank(v-if="stats.rank") Rank {{stats.rank.toLocaleString()}}
+        .user-rank(v-if="stats.rank") {{user_rank}}
 
-      .user-top(v-if="top(stats.rank)") Top {{top(stats.rank)}} Ranked Donor
-      .user-top(v-else) Unranked Ranked Donor
+      .user-top {{user_top}}
+      .user-points {{user_points}}
+      .user-wus {{user_wus}}
 
-      .user-points {{(stats.score || 0).toLocaleString()}} points earned
-      .user-wus {{(stats.wus || 0).toLocaleString()}} WUs completed
+      h2 {{$t('stats.activeClients')}}
+      .active-7 {{active_7}}
+      .active-50 {{active_50}}
 
-      h2 Active Clients
-      .active-7 {{stats.active_7}} active clients within 7 days
-      .active-50 {{stats.active_50}} active clients within 50 days
-
-      h2 Awards
+      h2 {{$t('stats.awards')}}
       .user-awards
         Award.user-wus-award(
-          title="WUs Award", :user="uid", wus, :disabled="!stats.wus")
-        Award.user-points-award(title="Points Award", :user="uid",
+          :title="$t('stats.wusAward')", :user="uid", wus,
+          :disabled="!stats.wus")
+        Award.user-points-award(:title="$t('stats.pointsAward')", :user="uid",
           :disabled="!stats.wus")
 
-    .view-panel.no-info(v-else) Folding anonymously
+    .view-panel.no-info(v-else) {{$t('stats.foldingAnon')}}
 
     .view-panel(v-if="team.team")
       .team-header
@@ -110,32 +176,25 @@ export default {
           a(:href="$stats.url + '/team/' + team.team", target="_blank")
             | {{team.name}}
           Button.button-icon(v-if="team_owner", icon="pencil",
-            title="Edit team settings.", route="/account/teams")
-        .team-rank(v-if="team.trank") Rank {{team.trank.toLocaleString()}}
+            :title="$t('stats.editTeam')", route="/account/teams")
+        .team-rank(v-if="team.trank") {{team_rank}}
 
-      .team-top(v-if="top(team.trank)") Top {{top(team.trank)}} Ranked Team
-      .team-top(v-else) Unranked Team
+      .team-top {{team_top}}
+      .team-points {{team_points}}
+      .team-wus {{team_wus}}
 
-      .team-points {{(team.tscore || 0).toLocaleString()}} points earned
-      .team-wus {{(team.twus || 0).toLocaleString()}} WUs completed
+      h2 {{$t('stats.yourContribution')}}
+      .contrib-points {{contrib_points}}
+      .contrib-wus {{contrib_wus}}
 
-      h2 Your Contribution
-      .contrib-points.
-        {{(team.score || 0).toLocaleString()}} points
-        ({{tpercent(team.score, team.tscore)}})
-
-      .contrib-wus.
-        {{(team.wus || 0).toLocaleString()}} WUs
-        ({{tpercent(team.wus, team.twus)}})
-
-      h2 Awards
+      h2 {{$t('stats.awards')}}
       .team-awards
-        Award.team-wus-award(
-        title="WUs Award", :team="team.team", wus, :disabled="!team.twus")
-        Award.team-points-award(title="Points Award", :team="team.team",
-         :disabled="!team.tscore")
+        Award.team-wus-award(:title="$t('stats.wusAward')",
+          :team="team.team", wus, :disabled="!team.twus")
+        Award.team-points-award(:title="$t('stats.pointsAward')",
+          :team="team.team", :disabled="!team.tscore")
 
-    .view-panel.no-info(v-else) No team selected
+    .view-panel.no-info(v-else) {{$t('stats.noTeam')}}
 </template>
 
 <style lang="stylus">

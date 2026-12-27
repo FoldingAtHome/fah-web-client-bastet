@@ -26,8 +26,14 @@
 
 \******************************************************************************/
 
-import {toRaw} from 'vue'
-import fields  from './unit_fields.json'
+import {toRaw}  from 'vue'
+import fields   from './unit_fields.json'
+import {t, has} from './i18n'
+
+
+// Translate a known status label, keeping the English text when the locale
+// has no entry for it.
+function tr(key, fallback) {return has(key) ? t(key) : fallback}
 
 
 const status = {
@@ -253,9 +259,13 @@ class Unit {
 
 
   get _status_text() {
-    if (this.unit.result) return status[this.state]
-    if (this.waiting) return wait_status[this.unit.state] || status[this.state]
-    return (this.paused && this.unit.pause_reason) || status[this.state]
+    if (this.unit.result)
+      return tr(`state.${this.state}`, status[this.state])
+    if (this.waiting)
+      return tr(`wait.${this.unit.state}`,
+        wait_status[this.unit.state] || status[this.state])
+    return (this.paused && this.unit.pause_reason) ||
+      tr(`state.${this.state}`, status[this.state])
   }
 
 
@@ -305,7 +315,8 @@ class Unit {
 
   get assign_time() {
     this._refresh()
-    return this.util.since(this.assign.time) + ' ago'
+    return tr('common.ago', '{time} ago')
+      .replace('{time}', this.util.since(this.assign.time))
   }
 
   get assign_time_title() {return this.util.format_time(this.assign.time)}
@@ -468,7 +479,10 @@ class Unit {
 
 
   get_field_title(name) {
-    return this[clean_field(name) + '_title'] || Unit.get_field_desc(name)
+    let title = this[clean_field(name) + '_title']
+    if (title) return title
+    let key = `field.desc.${name}`
+    return tr(key, Unit.get_field_desc(name))
   }
 
 

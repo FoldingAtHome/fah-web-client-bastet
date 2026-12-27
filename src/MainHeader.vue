@@ -44,13 +44,14 @@ ViewHeader.main-header
   template(v-slot:actions)
     Button.button-image(v-if="$adata.avatar", route="/account/",
       :image="$adata.avatar",
-      :title="$adata.user + ': Account Settings and Logout'")
+      :title="$adata.user + ': ' + $t('account.settingsAndLogout')")
 
     Button.button-icon(v-else-if="$account.logged_in", route="/account/",
-      icon="user", :title="$adata.user + ': Account Settings and Logout'")
+      icon="user",
+      :title="$adata.user + ': ' + $t('account.settingsAndLogout')")
 
-    Button(v-else, text="Login", icon="sign-in", @click="$root.login()",
-      title="Login to Folding@home or register a new account")
+    Button(v-else, :text="$t('button.login')", icon="sign-in",
+      @click="$root.login()", :title="$t('account.loginTitle')")
 
   template(v-slot:menu)
     MainMenu

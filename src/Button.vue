@@ -65,7 +65,9 @@ export default {
     _icon() {
       if (this.icon) return this.icon
 
-      let text = (this.text || this.name || '').toLowerCase()
+      // Prefer the internal name over the display text so that translated
+      // labels do not break icon selection.
+      let text = (this.name || this.text || '').toLowerCase()
       switch (text) {
       case 'ok':     case 'yes': return 'check'
       case 'cancel': case 'no':  return 'times'
@@ -76,7 +78,7 @@ export default {
       case 'edit':               return 'pencil'
       case 'login':              return 'sign-in'
       case 'logout':             return 'sign-out'
-      default: return text
+      default: return /^[\w-]+$/.test(text) ? text : undefined
       }
     },
 
@@ -91,8 +93,13 @@ export default {
 
 
     content() {
-      return this.text == undefined ?
-        this.$util.capitalize(this.name) : this.text
+      if (this.text != undefined) return this.text
+      if (!this.name) return
+
+      let key = 'button.' + this.name.toLowerCase()
+      if (this.$i18n.has(key)) return this.$t(key)
+
+      return this.$util.capitalize(this.name)
     }
   },
 

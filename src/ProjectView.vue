@@ -47,6 +47,30 @@ export default {
   },
 
 
+  computed: {
+    legend() {
+      return this.$t('projects.legend', {id: this.project.id})
+    },
+
+
+    byline() {
+      return this.$t('projects.byline',
+        {manager: this.project.manager, institution: this.project.institution})
+    },
+
+
+    cause() {
+      return this.$t('projects.cause', {cause: this.project.cause})
+    },
+
+
+    more_label() {
+      return this.more ? this.$t('projects.collapse') :
+        this.$t('projects.expand')
+    }
+  },
+
+
   methods: {
     toggle(e) {
       if (this.full) return
@@ -58,11 +82,11 @@ export default {
 
 <template lang="pug">
 fieldset.project.view-panel(@click="toggle")
-  legend Project {{project.id}}
+  legend {{legend}}
 
   .project-title
-    .project-byline By {{project.manager}}, {{project.institution}}
-    .project-cause.header-subtitle Target: {{project.cause}}
+    .project-byline {{byline}}
+    .project-cause.header-subtitle {{cause}}
 
   .project-body(:class="{'read-less': !more}")
     .project-details
@@ -76,7 +100,7 @@ fieldset.project.view-panel(@click="toggle")
       .project-manager-description(v-html="project.mdescription")
 
   .project-footer(v-if="!full")
-    .read-more(@click.stop="more = !more") {{more ? '- Collapse' : '+ Expand'}}
+    .read-more(@click.stop="more = !more") {{more_label}}
 </template>
 
 <style lang="stylus">

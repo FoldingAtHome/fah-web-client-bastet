@@ -29,10 +29,13 @@
 <script>
 export default {
   computed: {
-    buttons() {return [
-      {name: 'fold',   text: 'Resume', icon: 'play',    success: true},
-      {name: 'pause',  text: 'Pause',  icon: 'pause'},
-      {name: 'finish', text: 'Finish', icon: 'clock-o', klass: 'state-finish'}
+    buttons() {
+      return [
+        {name: 'fold', text: this.$t('button.resume'), icon: 'play',
+          success: true},
+        {name: 'pause',  text: this.$t('button.pause'),  icon: 'pause'},
+        {name: 'finish', text: this.$t('button.finish'), icon: 'clock-o',
+          klass: 'state-finish'}
       ]
     }
   },
@@ -46,10 +49,8 @@ export default {
 
 <template lang="pug">
 Dialog(:buttons="buttons", ref="dialog")
-  template(v-slot:header) Resume, Pause or Finish
-  template(v-slot:body).
-    Would you like to abort "finishing" and resume continuous folding,
-    pause folding now or finish all the active work units then pause?
+  template(v-slot:header) {{$t('pause.header')}}
+  template(v-slot:body) {{$t('pause.body')}}
 </template>
 
 <style lang="stylus">

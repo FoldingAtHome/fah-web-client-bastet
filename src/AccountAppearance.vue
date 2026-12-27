@@ -57,6 +57,10 @@ export default {
     columns() {return this.config.columns || []},
 
 
+    lang() {return this.$i18n.locale.value},
+    languages() {return this.$i18n.languages},
+
+
     unused_cols() {
       let used = this.columns
       let l = []
@@ -71,6 +75,8 @@ export default {
   methods: {
     reset_columns() {this.config.columns = Unit.default_columns},
 
+    set_lang(e) {this.$i18n.set_locale(e.target.value)},
+
 
     set_layout(name) {
       let layout = layouts[name]
@@ -83,56 +89,59 @@ export default {
 <template lang="pug">
 fieldset.settings.view-panel
   legend
-      HelpBalloon(name="Appearance"): p.
-        These settings change Web Control's appearance.  Note, some
-        settings are only available on wide screens.
+      HelpBalloon(:name="$t('appearance.legend')")
+        p {{$t('appearance.help')}}
+
+  .setting.language-setting
+    HelpBalloon(:name="$t('appearance.language')")
+      p {{$t('appearance.languageHelp')}}
+    select(:value="lang", @change="set_lang")
+      option(v-for="l in languages", :value="l.code") {{l.name}}
 
   .setting.dark-setting
-    HelpBalloon(name="Dark mode"): p Enables the dark mode theme.
+    HelpBalloon(:name="$t('appearance.dark')")
+      p {{$t('appearance.darkHelp')}}
     input(v-model="config.dark", type="checkbox")
 
   .setting.compact-setting
-    HelpBalloon(name="Compact"): p.
-      Show all machines in a single table with one row per Work Unit or
-      resource group.
+    HelpBalloon(:name="$t('appearance.compact')")
+      p {{$t('appearance.compactHelp')}}
     input(v-model="config.compact", type="checkbox")
 
   .setting.wide-setting
-    HelpBalloon(name="Wide Display"): p Use full screen width.
+    HelpBalloon(:name="$t('appearance.wide')")
+      p {{$t('appearance.wideHelp')}}
     input(v-model="config.wide", type="checkbox")
 
   .setting.hide-empty-groups-setting
-    HelpBalloon(name="Hide Empty Groups"): p.
-      Hides empty resource groups on the Machines view.
-      Empty resource groups will still display under machine settings.
+    HelpBalloon(:name="$t('appearance.hideEmpty')")
+      p {{$t('appearance.hideEmptyHelp')}}
     input(v-model="config.hide_empty_groups", type="checkbox")
 
   .columns-setting
-    HelpBalloon(name="Work Unit Columns"): p.
-      Drag and drop columns to change their position and visibility.
-      Note, only the default columns are displayed on small screens.
+    HelpBalloon(:name="$t('appearance.columns')")
+      p {{$t('appearance.columnsHelp')}}
 
     .drag-zones
       .drag-zone
         Button.button-icon(icon="refresh", @click="reset_columns",
-          title="Reset columns to default")
+          :title="$t('appearance.resetColumns')")
         DragList(:list="columns")
 
-      .drag-zone(title="Move disabled columns here")
+      .drag-zone(:title="$t('appearance.moveDisabled')")
         .fa.fa-trash
         DragList(:list="unused_cols", :removable="false")
 
   .setting.layout-setting
-    HelpBalloon(name="Layout"): p.
-      Default shows each machine in its own panel with a few columns.
-      Advanced shows all machines in one full width table with more columns.
-      Both set Compact, Wide Display and Work Unit Columns which can then be
-      customized.
+    HelpBalloon(:name="$t('appearance.layout')")
+      p {{$t('appearance.layoutHelp')}}
     .setting-actions
-      Button(text="Default", icon="th-large", @click="set_layout('default')",
-        title="Use default layout")
-      Button(text="Advanced", icon="th-list", @click="set_layout('advanced')",
-        title="Use advanced layout")
+      Button(:text="$t('appearance.layoutDefault')", icon="th-large",
+        @click="set_layout('default')",
+        :title="$t('appearance.layoutDefaultTitle')")
+      Button(:text="$t('appearance.layoutAdvanced')", icon="th-list",
+        @click="set_layout('advanced')",
+        :title="$t('appearance.layoutAdvancedTitle')")
 </template>
 
 <style lang="stylus">

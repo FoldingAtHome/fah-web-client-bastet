@@ -37,11 +37,12 @@ export default {
   MainHeader
 
   .view-body
-    h2(v-if="$projects.is_loading() && !this.projects.length") Loading...
+    h2(v-if="$projects.is_loading() && !this.projects.length")
+      | {{$t('common.loading')}}
 
     template(v-else-if="!projects.length")
-      p No active projects.
-      p While you are folding active projects will display here.
+      p {{$t('projects.none')}}
+      p {{$t('projects.noneHelp')}}
 
     ProjectView(v-for="project in projects", :project="project")
 </template>

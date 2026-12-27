@@ -34,6 +34,13 @@ export default {
   computed: {
     feed() {return this.$news.get_feed()}
   },
+
+
+  methods: {
+    byline(item) {
+      return this.$t('news.byline', {author: item.author, date: item.date})
+    }
+  },
 }
 </script>
 
@@ -42,7 +49,7 @@ export default {
   MainHeader
 
   .view-body
-    .header-title(v-if="!feed.length") Loading...
+    .header-title(v-if="!feed.length") {{$t('common.loading')}}
 
     article.view-panel(v-for="item in feed")
       .article-image
@@ -53,12 +60,11 @@ export default {
           a(:href="item.url", target="_blank")
             .header-title(v-html="item.title")
 
-        .article-byline
-          | By #[span.author {{item.author}}] on #[span.date {{item.date}}].
+        .article-byline {{byline(item)}}
 
         .article-body {{item.description}}
 
-        a.read-more(:href="item.url", target="_blank") Read more
+        a.read-more(:href="item.url", target="_blank") {{$t('news.readMore')}}
 </template>
 
 <style lang="stylus">

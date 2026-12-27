@@ -53,8 +53,14 @@ export default {
 
     status() {
       let l = []
-      if (this.failed) l.push(['Failed', this.failed])
+      if (this.failed) l.push([this.$t('machine.failed'), this.failed])
       return l
+    },
+
+
+    name() {
+      return this.group ? this.$t('machineGroup.named', {group: this.group}) :
+        this.$t('machineGroup.default')
     },
   }
 }
@@ -64,8 +70,7 @@ export default {
 .machine-group-header(v-if="header && !hide",
   :style="{'grid-column': `span ${columns.length + 1}`}",
   :class="{error: !!failed, warn: warn}")
-  .group-name.header-subtitle
-    | {{group ? `Group ${group}` : 'Default Group'}}
+  .group-name.header-subtitle {{name}}
 
   .group-resources(:title="mach.get_resources(group)")
     | {{mach.get_resources(group, 50)}}
@@ -76,27 +81,28 @@ export default {
   .machine-group-actions
     Button.button-icon(v-if="mach.is_paused(group)", icon="play",
       @click="$emit('fold')", :disabled="!connected",
-      title="Start folding in this group")
+      :title="$t('machineGroup.fold')")
 
     Button.button-icon(v-else, @click="$emit('pause')", icon="pause",
-      title="Pause folding in this group", :disabled="!connected")
+      :title="$t('machineGroup.pause')", :disabled="!connected")
 
 UnitsView(:units="units", :columns="columns", v-slot="{unit}",
   @menu="(event, unit) => $root.machine_menu(event, mach, group, unit)")
   Button.button-icon(:disabled="!unit.paused || !connected",
-    @click="$root.confirm_dump(unit)", icon="trash", title="Dump Work Unit")
+    @click="$root.confirm_dump(unit)", icon="trash",
+    :title="$t('wus.dump')")
 
   Button.button-icon(:disabled="!connected",
     :route="`${mach.get_url('/log')}?q=:WU${unit.number}:`",
-    icon="list-alt", title="View Work Unit log")
+    icon="list-alt", :title="$t('wus.viewLog')")
 
   Button.button-icon(:route="'/unit/' + unit.id",
     icon="info-circle", :disabled="!unit.wu",
-    title="View Work Unit details")
+    :title="$t('wus.viewDetails')")
 
   Button.button-icon(
     :route="mach.get_url('/view/' + unit.id)", icon="eye",
-    :disabled="!unit.wu || !connected", title="View 3D protein")
+    :disabled="!unit.wu || !connected", :title="$t('wus.view3d')")
 </template>
 
 <style lang="stylus">

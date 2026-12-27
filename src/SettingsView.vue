@@ -88,6 +88,13 @@ export default {
     },
 
 
+    group_legend() {
+      return this.group ?
+        this.$t('settings.groupLegendNamed', {group: this.group}) :
+        this.$t('settings.groupLegendDefault')
+    },
+
+
     keys() {
       let keys = ['on_idle', 'cpus', 'gpus', 'beta', 'key']
 
@@ -164,9 +171,9 @@ export default {
 
 
     async unlink() {
-      let response = await this.$root.message('confirm', 'Unlink machine?',
-        '<p>If you unlink this machine you will lose remote access.</p>' +
-        '<p>Are you sure you want to unlink?', ['no', 'yes'])
+      let response = await this.$root.message('confirm',
+        this.$t('settings.unlinkHeader'), this.$t('settings.unlinkBody'),
+        ['no', 'yes'])
       if (response != 'yes') return
       await this.mach.unlink()
       await this.$account.update()
@@ -270,8 +277,9 @@ export default {
 
     async del_group() {
       let result = await this.$root.message(
-        'confirm', 'Delete Resource Group?', 'Are you sure you want to ' +
-          ' delete resource group "' + this.group + '"?', 'Cancel Delete')
+        'confirm', this.$t('settings.deleteHeader'),
+        this.$t('settings.deleteBody', {group: this.group}),
+        'Cancel Delete')
 
       if (result != 'delete') return
 
@@ -282,9 +290,8 @@ export default {
 
     async unlock() {
       let result = await this.$root.message(
-        'confirm', 'Unlock Advanced Settings?', '<p>Advanced settings are ' +
-          'mainly used for testing Folding@home.</p><p>Are you sure you ' +
-          'want to unlock advanced settings?</p>', 'Cancel Unlock')
+        'confirm', this.$t('settings.unlockHeader'),
+        this.$t('settings.unlockBody'), 'Cancel Unlock')
 
       if (result != 'unlock') return
 
@@ -297,79 +304,78 @@ export default {
 
 <template lang="pug">
 Dialog(ref="confirm_dialog", :buttons="confirm_dialog_buttons")
-  template(v-slot:header) Unsaved changes
-  template(v-slot:body).
-    You have unsaved configuration changes.  Would you like to save your
-    changes, discard them or cancel and stay on this page?
+  template(v-slot:header) {{$t('settings.unsavedHeader')}}
+  template(v-slot:body) {{$t('settings.unsavedBody')}}
 
 Dialog.new-group-dialog(ref="new_group_dialog", buttons="Create")
-  template(v-slot:header) Add New Resource Group
+  template(v-slot:header) {{$t('settings.newGroupHeader')}}
   template(v-slot:body)
-    label Name
+    label {{$t('settings.name')}}
     input(v-model="new_group", focused,
       @keyup.enter="$refs.new_group_dialog.close('create')")
 
 .settings-view.page-view
-  ViewHeader(title="Settings", :subtitle="mach.get_name()")
+  ViewHeader(:title="$t('settings.title')", :subtitle="mach.get_name()")
     template(v-slot:actions)
-      Button(@click="cancel", text="Cancel", icon="times")
+      Button(@click="cancel", :text="$t('button.cancel')", icon="times")
 
-      Button(:disabled="!modified", @click="save", success, text="Save",
-        icon="save")
+      Button(:disabled="!modified", @click="save", success,
+        :text="$t('button.save')", icon="save")
 
   .view-body
     fieldset.settings.view-panel(v-if="logged_in")
       legend
-        HelpBalloon(name="Machine")
-          p You can rename the machine or unlink a machine you no longer use.
-          p.
-            Machine names can be from 1 to 64 characters in length and may
-            include a-z, 0-9, dashes (-) and dots (.).
-          p.
-            If the local machine is linked to another account you can link it to
-            this account by clicking on the #[span.fa.fa-link] icon.
+        HelpBalloon(:name="$t('settings.machineLegend')")
+          p {{$t('settings.machineHelp1')}}
+          p {{$t('settings.machineHelp2')}}
+          p
+            | {{$t('settings.machineHelp3a')}}
+            span.fa.fa-link
+            | {{$t('settings.machineHelp3b')}}
 
       .setting
-        label Name
+        label {{$t('settings.name')}}
         input(v-model="name", :class="{error: !valid_name}")
 
         .setting-actions
           Button.button-icon(v-if="linked", @click="unlink",
-            icon="unlink", title="Unlink machine from this account")
+            icon="unlink", :title="$t('settings.unlinkTitle')")
 
           Button.button-icon(v-if="!linked", @click="link", icon="link",
-            :disabled="!valid_name", title="Link machine to this account")
+            :disabled="!valid_name", :title="$t('settings.linkTitle')")
 
     fieldset.settings.view-panel(v-if="!logged_in && config")
-      legend Account Settings
+      legend {{$t('settings.accountSettings')}}
       CommonSettings(:config="config", ref="common")
 
     .view-pane(v-if="connected && config")
       fieldset.view-panel.resource-groups(v-if="advanced")
-        legend Resource Groups
+        legend {{$t('settings.resourceGroups')}}
 
-        Button(v-for="(g, name) in groups", :text="name || 'Default'",
+        Button(v-for="(g, name) in groups", :text="name || $t('settings.default')",
           :class="{active: group == name}", :disabled="name == group",
           @click="group = name")
 
         .actions
-          Button(@click="del_group", icon="trash", text="Delete",
-            :title="'Delete resource group ' + group", :disabled="!group")
+          Button(@click="del_group", icon="trash",
+            :text="$t('settings.deleteGroup')",
+            :title="$t('settings.deleteGroupTitle', {group})",
+            :disabled="!group")
 
-          Button(@click="add_group", icon="plus", text="Add",
-            title="Add a new resource group")
+          Button(@click="add_group", icon="plus",
+            :text="$t('settings.addGroup')",
+            :title="$t('settings.addGroupTitle')")
 
       component.group-settings(:is="advanced ? 'fieldset' : 'div'",
         :class="{'view-panel': advanced}")
-        legend(v-if="advanced")
-          | {{group ? '' : 'Default'}} Resource Group {{group}}
+        legend(v-if="advanced") {{group_legend}}
 
         GroupSettings(:config="groups[group]", :cpus="available_cpus",
           :gpus="gpus", :advanced="advanced", :version="version")
 
   .actions
     Button.button-icon(v-if="!advanced && connected", @click="unlock",
-      icon="lock", title="Unlock advanced settings")
+      icon="lock", :title="$t('settings.unlockTitle')")
 </template>
 
 <style lang="stylus">

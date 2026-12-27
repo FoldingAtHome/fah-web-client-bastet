@@ -61,34 +61,32 @@ export default {
   .view-body
     .machines-view-header.view-panel
       .no-data(v-if="$machs.is_empty")
-        p No folding machines found.
-        p Login or install the Folding@home client software.
-        p.
-         If you are using Brave browser, please use "Shields Down" for
-         this site.
+        p {{$t('machines.noneFound')}}
+        p {{$t('machines.noneLogin')}}
+        p {{$t('machines.noneBrave')}}
 
       template(v-else)
         table.machines-info.view-table
           thead
             tr
-              th Total PPD
-              th Actions
+              th {{$t('machines.totalPPD')}}
+              th {{$t('machines.actions')}}
 
           tbody
             tr
-              td(title="Current total estimated Points Per Day")
+              td(:title="$t('machines.totalPPDTitle')")
                 | {{$machs.ppd.toLocaleString()}}
               td
                 .machines-actions
-                  Button(text="Fold All",
+                  Button(:text="$t('machines.foldAll')",
                   @click="$root.fold()", success, icon="play",
                   :disabled="$machs.is_empty",
-                  title="Start folding on all machines")
+                  :title="$t('machines.foldAllTitle')")
 
-                  Button(text="Pause All",
+                  Button(:text="$t('machines.pauseAll')",
                     @click="$root.pause()", icon="pause",
                     :disabled="$machs.is_empty",
-                    title="Pause folding on all machines")
+                    :title="$t('machines.pauseAllTitle')")
 
     MachinesTable(v-if="compact && !$machs.is_empty", :machs="machs")
 

@@ -37,6 +37,20 @@ export default {
     Unit() {return Unit},
 
 
+    header() {
+      let key = `field.header.${this.field}`
+      return this.$i18n.has(key) ?
+        this.$t(key) : Unit.get_field_header(this.field)
+    },
+
+
+    desc() {
+      let key = `field.desc.${this.field}`
+      return this.$i18n.has(key) ?
+        this.$t(key) : Unit.get_field_desc(this.field)
+    },
+
+
     sort_class() {
       return [this.dir < 0 ? 'fa-chevron-down' : 'fa-chevron-up',
         {active: this.dir}]
@@ -46,9 +60,9 @@ export default {
 </script>
 
 <template lang="pug">
-.unit-header(:title="Unit.get_field_desc(field)",
+.unit-header(:title="desc",
   :class="[Unit.get_field_header_class(field), {'unit-sortable': sortable}]")
-  | {{Unit.get_field_header(field)}}
+  | {{header}}
 
   //- Always takes space so sorting does not change column widths
   .fa.unit-sort(v-if="sortable", :class="sort_class")

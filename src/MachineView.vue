@@ -39,7 +39,7 @@ export default {
 
   computed: {
     loading()   {return !this.connected && this.$node.is_loading()},
-    title()     {if (!this.connected) return 'Disconnected'},
+    title()     {if (!this.connected) return this.$t('machine.disconnected')},
     one_group() {return this.mach.get_groups().length == 1},
     connected() {return this.mach.is_connected()},
     groups()    {return this.mach.get_groups()},
@@ -60,18 +60,22 @@ export default {
 
 
     status() {
+      let t = this.$t
       let l = []
 
-      if (this.loading) l.push(['Loading...'])
-      else if (!this.connected) l.push(['Disconnected'])
+      if (this.loading) l.push([t('machine.loading')])
+      else if (!this.connected) l.push([t('machine.disconnected')])
       else {
-        if (this.outdated) l.push(['Outdated', 'Client version too old'])
+        if (this.outdated)
+          l.push([t('machine.outdated'), t('machine.outdatedTitle')])
         if (this.unlinked)
-          l.push(['Unlinked', 'Machine not linked to F@H account'])
-        if (this.no_work)  l.push(['No work', 'Start folding to download work'])
+          l.push([t('machine.unlinked'), t('machine.unlinkedTitle')])
+        if (this.no_work)
+          l.push([t('machine.noWork'), t('machine.noWorkTitle')])
       }
-      if (this.failed) l.push(['Failed',  this.failed])
-      if (this.warn)   l.push(['Warning', 'Check log for errors and warnings'])
+      if (this.failed) l.push([t('machine.failed'), this.failed])
+      if (this.warn)
+        l.push([t('machine.warning'), t('machine.warningTitle')])
 
       return l
     },
@@ -133,25 +137,27 @@ export default {
 
     .machine-actions(v-if="!outdated")
       Button.button-icon(:route="mach.get_url('/settings')",
-        title="Edit machine settings", icon="cog", :disabled="!mach.get_id()")
+        :title="$t('machine.editSettings')", icon="cog",
+        :disabled="!mach.get_id()")
 
       Button.button-icon(:route="mach.get_url('/log')",
-        title="View machine log", icon="list-alt", :disabled="!connected")
+        :title="$t('machine.viewLog')", icon="list-alt",
+        :disabled="!connected")
 
       Button.button-icon(:route="mach.get_url('/details')",
         icon="info-circle", :disabled="!version",
-        title="View Machine details")
+        :title="$t('machine.details')")
 
       Button.button-icon(v-if="mach.is_paused()", @click="fold()",
-        icon="play", title="Start folding on this machine",
+        icon="play", :title="$t('machine.fold')",
           :disabled="!connected")
 
       Button.button-icon(v-else, @click="pause()", icon="pause",
-        title="Pause folding on this machine",
+        :title="$t('machine.pause')",
         :disabled="!connected")
 
   .units-view(:style="unit_style", v-if="show_units")
-    UnitHeaders(v-if="!no_work", :columns="columns") Actions
+    UnitHeaders(v-if="!no_work", :columns="columns") {{$t('machines.actions')}}
 
     template(v-for="group in groups")
       MachineGroup(:group="group", :mach="mach", :columns="columns",

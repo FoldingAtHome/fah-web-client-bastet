@@ -211,89 +211,89 @@ export default {
   MainHeader
 
   .view-body
-    HelpBalloon.header-title(name="Work Unit Stats"): p.
-      Filter Work Units to compute stats on different groups of units.
+    HelpBalloon.header-title(:name="$t('wus.title')")
+      p {{$t('wus.help')}}
 
     table.view-table.wu-filters
       thead
         tr
-          th Machine
-          th Project
-          th Core
-          th OS
-          th State
-          th Resources
-          th Within
-          th Complete
-          th.actions Actions
+          th {{$t('wus.machine')}}
+          th {{$t('wus.project')}}
+          th {{$t('wus.core')}}
+          th {{$t('wus.os')}}
+          th {{$t('wus.state')}}
+          th {{$t('wus.resources')}}
+          th {{$t('wus.within')}}
+          th {{$t('wus.complete')}}
+          th.actions {{$t('wus.actions')}}
 
       tbody
         tr
           td
             select(v-model="filter.machine")
-              option(value="Any") Any
+              option(value="Any") {{$t('wus.any')}}
               option(v-for="machine in machines", :value="machine") {{machine}}
 
           td
             select(v-model="filter.project")
-              option(value="Any") Any
+              option(value="Any") {{$t('wus.any')}}
               option(v-for="project in projects", :value="project") {{project}}
 
           td
             select(v-model="filter.core")
-              option(value="Any") Any
+              option(value="Any") {{$t('wus.any')}}
               option(v-for="core in cores", :value="core") {{core}}
 
           td
             select(v-model="filter.os")
-              option(value="Any") Any
+              option(value="Any") {{$t('wus.any')}}
               option(v-for="os in oses", :value="os") {{os}}
 
           td
             select(v-model="filter.state")
-              option(value="Any") Any
+              option(value="Any") {{$t('wus.any')}}
               option(v-for="v in states", :value="v") {{v}}
 
           td
             select(v-model="filter.resources")
-              option(value="Any") Any
+              option(value="Any") {{$t('wus.any')}}
               option(v-for="r in resources", :value="r") {{r}}
 
-          td(title="Only include units within this number of days.")
-            input(v-model="filter.days", type=number, placeholder="days",
+          td(:title="$t('wus.withinTitle')")
+            input(v-model="filter.days", type=number,
+              :placeholder="$t('wus.days')",
               :class="{error: !isFinite(filter.days)}")
 
-          td(title="Only include completed units.")
+          td(:title="$t('wus.completeTitle')")
             input(type="checkbox", v-model="filter.complete")
 
           td.actions
             span
               Button.button-icon(icon="refresh", @click="reset",
-                title="Reset stats filter")
+                :title="$t('wus.resetFilter')")
 
-    p(v-if="!wus.length") No matching work units.
+    p(v-if="!wus.length") {{$t('wus.noMatching')}}
     table.view-table.wu-stats(v-else)
       thead
         tr
           th
-          th Average
-          th Min
-          th Max
+          th {{$t('wus.average')}}
+          th {{$t('wus.min')}}
+          th {{$t('wus.max')}}
 
       tbody
-        tr(title="Time Per Frame. Time to complete 1% of the unit.")
+        tr(:title="$t('wus.tpfTitle')")
           th
-            HelpBalloon(name="TPF"): p Time Per Frame
+            HelpBalloon(:name="$t('wus.tpf')")
+              p {{$t('wus.tpfHelp')}}
           td {{tpf_avg}}
           td {{tpf_min}}
           td {{tpf_max}}
 
-        tr(title="Points Per Day")
+        tr(:title="$t('wus.ppdTitle')")
           th
-            HelpBalloon(name="PPD"): p.
-              Estimated average, min and max over the selected period,
-              calculated from locally stored work unit PPD estimates and run
-              times. This is not based on the actual credit awarded.
+            HelpBalloon(:name="$t('wus.ppd')")
+              p {{$t('wus.ppdHelp')}}
 
           td {{ppd_avg}}
           td {{ppd_min}}
@@ -301,21 +301,19 @@ export default {
 
         tr
           th
-            HelpBalloon(name="Estimated Credit"): p.
-              Estimated points calculated from locally stored PPD estimates
-              and work unit run times. This may differ from the actual credit
-              awarded by Folding@home.
+            HelpBalloon(:name="$t('wus.credit')")
+              p {{$t('wus.creditHelp')}}
           td(colspan="3") {{credit_estimated_sum}}
 
-    HelpBalloon.header-title(name="Recent Work Unit History"): p.
-      A log of recent work WUs completed by your machines.
+    HelpBalloon.header-title(:name="$t('wus.history')")
+      p {{$t('wus.historyHelp')}}
 
     .units-view(:style="Unit.get_column_grid_style(columns, ' 1fr')")
-      UnitHeaders(:columns="columns") Info
+      UnitHeaders(:columns="columns") {{$t('wus.actions')}}
 
       UnitsView(:units="wus", :columns="columns", v-slot="{unit}")
         Button.button-icon(icon="info-circle",
-          :route="`/unit/${unit.id}`", title="View Work Unit details")
+          :route="`/unit/${unit.id}`", :title="$t('wus.viewDetails')")
 </template>
 
 <style lang="stylus">
