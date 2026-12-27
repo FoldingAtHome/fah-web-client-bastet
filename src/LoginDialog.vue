@@ -57,7 +57,8 @@ export default {
       ]
       case 'reset': return [
         {name: 'cancel', icon: 'times'},
-        {text: 'Request Reset', name: 'reset', icon: 'check', success: true}
+        {text: this.$t('login.requestReset'), name: 'reset', icon: 'check',
+          success: true}
       ]
       }
     },
@@ -68,33 +69,48 @@ export default {
 
       if (this.mode == 'register') {
         if (this.passphrase != this.passphrase2)
-          errors.push('Passphrases do not match')
+          errors.push(this.$t('login.errMatch'))
 
         if (this.team && !/^\d+$/.test(this.team))
-          errors.push('Invalid team number')
+          errors.push(this.$t('login.errTeam'))
 
         if (this.user && (this.user.length < 2 || 100 < this.user.length))
-          errors.push('User name must be empty or between 2 and 100 characters')
+          errors.push(this.$t('login.errUserLen'))
 
         if (this.user && !/^[^\t]*$/.test(this.user))
-          errors.push('User name cannot contain a tab')
+          errors.push(this.$t('login.errUserTab'))
 
         if (this.passkey && !/[a-fA-F\d]{30,32}/.test(this.passkey))
-          errors.push('Invalid passkey')
+          errors.push(this.$t('login.errPasskey'))
       }
 
       if (this.mode != 'reset' && this.passphrase.length < 10)
-        errors.push('Your passphrase must be at least 10 characters long')
+        errors.push(this.$t('login.errPassLen'))
 
-      if (!this.email) errors.push('A valid email address is required')
+      if (!this.email) errors.push(this.$t('login.errEmailRequired'))
       else if (!/.{1,64}@.{4,255}/.test(this.email))
-        errors.push('Invalid email address')
+        errors.push(this.$t('login.errEmail'))
 
       return errors
     },
 
 
-    valid() {return !this.errors.length}
+    valid() {return !this.errors.length},
+
+
+    star() {return this.mode != 'register' ? '' : '* '},
+    email_label()      {return this.star + this.$t('login.email')},
+    passphrase_label() {return this.star + this.$t('login.passphrase')},
+
+    passphrase_toggle() {
+      return this.show ? this.$t('login.hidePassphrase') :
+        this.$t('login.showPassphrase')
+    },
+
+    passkey_toggle() {
+      return this.show_passkey ? this.$t('login.hidePasskey') :
+        this.$t('login.showPasskey')
+    }
   },
 
 
@@ -162,46 +178,33 @@ export default {
 <template lang="pug">
 Dialog(:buttons="buttons", ref="dialog", width="40em")
   template(v-slot:header)
-    template(v-if="mode == 'login'") Login to Folding@home
-    template(v-else-if="mode == 'register'") Register a new Folding@home account
-    template(v-else-if="mode == 'reset'") Request Folding@home account reset
+    template(v-if="mode == 'login'") {{$t('login.headerLogin')}}
+    template(v-else-if="mode == 'register'") {{$t('login.headerRegister')}}
+    template(v-else-if="mode == 'reset'") {{$t('login.headerReset')}}
 
   template(v-slot:body)
     form.login-dialog
       template(v-if="mode == 'login'")
         .actions
-          Button(icon="plus", text="Register New Account",
+          Button(icon="plus", :text="$t('login.register')",
              @click="mode = 'register'",
-             title="Create a new account with Folding@home")
+             :title="$t('login.registerTitle')")
 
-        .text-bar Or Login
+        .text-bar {{$t('login.orLogin')}}
 
       fieldset.settings
         .setting
-          HelpBalloon(:name="`${mode != 'register' ? '' : '* '}Email`")
-            p Enter your email address here.
-            p.
-              A validation email will be sent to this address.  You must
-              click the link in this email to activate your Folding@home
-              account.
+          HelpBalloon(:name="email_label")
+            p {{$t('login.emailHelp1')}}
+            p {{$t('login.emailHelp2')}}
 
           input(v-model="email", name="email", autocomplete="username")
 
         .setting(v-if="mode != 'reset'")
-          HelpBalloon(:name="`${mode != 'register' ? '' : '* '}Passphrase`")
-            p.
-              Your passphrase or password is a secret phrase that grants
-              access to your account.  Never share your passphrase with anyone.
-              No one at Folding@home will ever ask for your passphrase.  Only
-              ever enter your passphrase on foldingathome.org websites.
-
-            p.
-              When registering your Folding@home account you can generate
-              a secure passphrase by clicking the #[span.fa.fa-refresh] icon.
-              Make sure you save this passphrase somewhere safe, preferably in
-              a password manager.
-
-            p: strong A passphrase is not the same as a passkey.
+          HelpBalloon(:name="passphrase_label")
+            p {{$t('login.passHelp1')}}
+            p {{$t('login.passHelp2')}}
+            p: strong {{$t('login.passHelp3')}}
 
           input(v-model="passphrase", :type="show ? 'text' : 'password'",
             @keyup.enter="close('login')", name="password",
@@ -209,71 +212,59 @@ Dialog(:buttons="buttons", ref="dialog", width="40em")
 
           .setting-actions
             Button.button-icon(:icon="'eye' + (show ? '' : '-slash')",
-              @click="show = !show",
-              :title="(show ? 'Hide' : 'Show') + ' passphrase'")
+              @click="show = !show", :title="passphrase_toggle")
 
         template(v-if="mode == 'register'")
           .setting
-            label * Confirm Passphrase
+            label {{$t('login.confirmPassphrase')}}
             input(v-model="passphrase2", :type="show ? 'text' : 'password'",
               autocomplete="new-password")
             .setting-actions
               Button.button-icon(icon="refresh", @click="generate_passphrase",
-                title="Generate a memorable and strong random passphrase")
+                :title="$t('login.generateTitle')")
 
               Button.button-icon(icon="copy", @click="copy_passphrase",
-                title="Copy passphrase to clipboard")
+                :title="$t('login.copyTitle')")
 
           .setting
-            HelpBalloon(name="Username")
-              p.
-                You may optionally choose a user name to identify yourself on
-                Folding@home.  User names may contain any characters other than
-                tab and can be anywhere from 2 to 100 characters long.
-
-              p Leave this field blank to fold anonymously.
+            HelpBalloon(:name="$t('login.username')")
+              p {{$t('login.userHelp1')}}
+              p {{$t('login.userHelp2')}}
 
             input(v-model="user")
 
           .setting
-            HelpBalloon(name="Team")
-              p You may optionally enter a team number here.
-              p Folding@home teams work together to earn folding points.
-              p You can join an existing team or start your own.
-              p Enter #[tt 0] for no team.
+            HelpBalloon(:name="$t('login.team')")
+              p {{$t('login.teamHelp1')}}
+              p {{$t('login.teamHelp2')}}
+              p {{$t('login.teamHelp3')}}
+              p {{$t('login.teamHelp4')}}
 
             input(v-model="team")
 
           .setting
-            HelpBalloon(name="Passkey")
-              p.
-                A passkey is different from your passphrase.  It is a unique
-                identifier that differentiates points you earn from points
-                earned by others who could be using the same Folding@home user
-                name.
-
-              p.
-                A passkey must be 31 or 32 characters long and consist of only
-                hexadecimal characters.
-
-              p A passkey is optional.
+            HelpBalloon(:name="$t('login.passkey')")
+              p {{$t('login.passkeyHelp1')}}
+              p {{$t('login.passkeyHelp2')}}
+              p {{$t('login.passkeyHelp3')}}
 
             input(v-model="passkey", :class="{password: !show_passkey}",
               pattern="[\\da-fA-F]{31,32}")
             .setting-actions
               Button.button-icon(:icon="'eye' + (show_passkey ? '' : '-slash')",
                 @click="show_passkey = !show_passkey",
-                :title="(show ? 'Hide' : 'Show') + ' passkey'")
+                :title="passkey_toggle")
 
       ul.messages
         template(v-if="mode == 'login'")
-          li: a(href="#", @click="mode = 'reset'") Forgot your passphrase?
+          li: a(href="#", @click="mode = 'reset'")
+            | {{$t('login.forgot')}}
 
         template(v-if="mode == 'register'")
-          li Starred fields are required, others are optional
+          li {{$t('login.starred')}}
 
         template(v-if="mode == 'register' || mode == 'login'")
-          li Do not use your passkey as your passphrase
+          li {{$t('login.noPasskeyAsPass')}}
 
         template(v-if="show_errors")
           li.error(v-for="msg in errors") {{msg}}

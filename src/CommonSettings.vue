@@ -56,32 +56,26 @@ export default {
 
 <template lang="pug">
 .setting
-  HelpBalloon(name="Username")
-    p Choose a display name for your Folding@home account.
-    p.
-      The name does not have to be unique.  It may contain any characters other
-      than tab and must be between 2 and 100 characters in length.
+  HelpBalloon(:name="$t('common.username')")
+    p {{$t('common.usernameHelp1')}}
+    p {{$t('common.usernameHelp2')}}
 
-    p If you wish to remain anonymous enter #[tt Anonymous].
+    p {{$t('common.usernameHelp3a')}} #[tt Anonymous].
 
   input(v-model="config.user", :class="{error: !user_valid}")
 
 .setting
-  HelpBalloon(name="Team")
-    p.
-      You may wish to join a Folding@home team.  If you do not already have
-      a team you can create a new one via your F@H account settings.
+  HelpBalloon(:name="$t('common.team')")
+    p {{$t('common.teamHelp1')}}
 
-    p Enter #[tt 0] for no team.
+    p {{$t('common.teamHelp2a')}} #[tt 0] {{$t('common.teamHelp2b')}}
 
   input(v-model.number="config.team", :class="{error: !team_valid}",
     type="number")
 
 .setting
-  HelpBalloon(name="Passkey")
-    p.
-      A passkey allows you to collect bonus points.  Enter a passkey if you
-      have one, otherwise leave this field blank.
+  HelpBalloon(:name="$t('common.passkey')")
+    p {{$t('common.passkeyHelp')}}
 
   input(v-model="config.passkey", pattern="[\\da-fA-F]{31,32}",
     :class="{password: !show_key, error: !passkey_valid}")
@@ -89,12 +83,11 @@ export default {
   .setting-actions
     Button.button-icon(:icon="'eye' + (show_key ? '' : '-slash')",
       @click="show_key = !show_key",
-      :title="(show_key ? 'Hide' : 'Show') + ' passkey'")
+      :title="show_key ? $t('common.hidePasskey') : $t('common.showPasskey')")
 
 .setting
-  HelpBalloon(name="Cause"): p.
-    You may choose a preferred cause to support.  Folding@home will try to
-    assign you more work supporting your preferred cause.
+  HelpBalloon(:name="$t('common.cause')")
+    p {{$t('common.causeHelp')}}
 
   select(v-model="config.cause")
     option(v-for="name in causes", :value="name") {{name}}

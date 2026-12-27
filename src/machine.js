@@ -29,6 +29,12 @@
 import {reactive} from 'vue'
 import Updatable from './updatable.js'
 import Unit      from './unit.js'
+import {t, has}  from './i18n'
+
+
+// Translate a known label, keeping the English text when the locale has no
+// entry for it.
+function tr(key, fallback) {return has(key) ? t(key) : fallback}
 
 
 class Machine {
@@ -60,8 +66,9 @@ class Machine {
 
 
   get_title() {
-    if (this.is_direct()) return 'Direct client at ' + this.conn.address
-    return 'F@H ID ' + this.get_id()
+    if (this.is_direct())
+      return tr(`machine.direct`, 'Direct client at ') + this.conn.address
+    return tr(`machine.fahID`, 'F@H ID ') + this.get_id()
   }
 
 

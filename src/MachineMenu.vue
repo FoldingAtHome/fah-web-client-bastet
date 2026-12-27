@@ -56,26 +56,28 @@ export default {
       let l = []
 
       if (unit) l.push(
-        {header: 'Work Unit'},
-        {text: 'Log', icon: 'list-alt', disabled: !connected,
+        {header: this.$t('menu.workUnit')},
+        {text: this.$t('menu.log'), icon: 'list-alt', disabled: !connected,
           route: url(`/log?q=:WU${unit.number}:`)},
-        {text: 'Details', icon: 'info-circle', route: '/unit/' + unit.id},
-        {text: 'View 3D protein', icon: 'eye', disabled: !connected,
+        {text: this.$t('menu.details'), icon: 'info-circle',
+          route: '/unit/' + unit.id},
+        {text: this.$t('menu.view3d'), icon: 'eye', disabled: !connected,
           route: url('/view/' + unit.id)},
-        {text: 'Dump', icon: 'trash', disabled: !unit.paused || !connected,
+        {text: this.$t('menu.dump'), icon: 'trash',
+          disabled: !unit.paused || !connected,
           action: () => this.$root.confirm_dump(unit)})
 
       if (group != undefined && 1 < mach.get_groups().length)
-        l.push({header: 'Group'}, this.state_item(group, usable))
+        l.push({header: this.$t('menu.group')}, this.state_item(group, usable))
 
       l.push(
-        {header: 'Machine'},
+        {header: this.$t('menu.machine')},
         this.state_item(undefined, usable),
-        {text: 'Settings', icon: 'cog', disabled: !mach.get_id(),
+        {text: this.$t('menu.settings'), icon: 'cog', disabled: !mach.get_id(),
           route: url('/settings')},
-        {text: 'Log', icon: 'list-alt', disabled: !connected,
+        {text: this.$t('menu.log'), icon: 'list-alt', disabled: !connected,
           route: url('/log')},
-        {text: 'Details', icon: 'info-circle',
+        {text: this.$t('menu.details'), icon: 'info-circle',
           disabled: !mach.get_version(), route: url('/details')})
 
       return l
@@ -96,10 +98,10 @@ export default {
       const mach = this.mach
 
       if (mach.is_paused(group))
-        return {text: 'Fold', icon: 'play', disabled: !usable,
+        return {text: this.$t('menu.fold'), icon: 'play', disabled: !usable,
           action: () => mach.set_state('fold', group)}
 
-      return {text: 'Pause', icon: 'pause', disabled: !usable,
+      return {text: this.$t('menu.pause'), icon: 'pause', disabled: !usable,
         action: () => this.pause(group)}
     },
 

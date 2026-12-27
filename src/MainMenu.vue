@@ -34,11 +34,11 @@ export default {
 
 <template lang="pug">
 .view-menu
-  router-link(to="/machines") Machines
-  router-link(to="/wus") Work Units
-  router-link(to="/stats") Stats
-  router-link(to="/projects") Projects
-  router-link(to="/news") News
+  router-link(to="/machines") {{$t('nav.machines')}}
+  router-link(to="/wus") {{$t('nav.wus')}}
+  router-link(to="/stats") {{$t('nav.stats')}}
+  router-link(to="/projects") {{$t('nav.projects')}}
+  router-link(to="/news") {{$t('nav.news')}}
 </template>
 
 <style lang="stylus">

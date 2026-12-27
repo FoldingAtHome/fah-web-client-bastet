@@ -47,6 +47,7 @@ import UnitHeaders    from './UnitHeaders.vue'
 import UnitsView      from './UnitsView.vue'
 import UnitField      from './UnitField.vue'
 import UnitInfo       from './UnitInfo.vue'
+import I18N           from './i18n'
 import Cache          from './cache.js'
 import API            from './api.js'
 import APISock        from './api-sock.js'
@@ -71,6 +72,8 @@ async function main(url) {
   const app     = createApp(App);
   const ctx     = app.config.globalProperties
   ctx.$ctx      = ctx
+  ctx.$i18n     = I18N
+  ctx.$t        = I18N.t
   ctx.$util     = new Util
   ctx.$crypto   = new Crypto(ctx)
   ctx.$cache    = new Cache('fah')

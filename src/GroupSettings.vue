@@ -40,7 +40,8 @@ export default {
       // Add undetected GPUs
       for (const [id, gpu] of Object.entries(this.config.gpus))
         if (!ids[id])
-          gpus.push({id, supported: true, description: 'Undetected'})
+          gpus.push({id, supported: true,
+            description: this.$t('group.undetected')})
 
       return gpus
     }
@@ -56,135 +57,109 @@ export default {
 <template lang="pug">
 fieldset.settings.view-panel
   legend
-    HelpBalloon(name="Scheduling"): p.
-      These settings control when Folding@home runs.
+    HelpBalloon(:name="$t('group.scheduling')")
+      p {{$t('group.schedulingHelp')}}
 
   .setting
-    HelpBalloon(name="Only When Idle"): p.
-      Enable folding only when your machine is idle.  I.e. when the mouse
-      and keyboard are not being used.  Note that folding will not start
-      when idle if your machine goes to sleep first.
+    HelpBalloon(:name="$t('group.onlyIdle')")
+      p {{$t('group.onlyIdleHelp')}}
 
     input(v-model="config.on_idle", type="checkbox",
-      title="Only fold when machine is idle")
+      :title="$t('group.onlyIdleTitle')")
 
   template(v-if="$util.version_less('8.3.1', version)")
     .setting
-      HelpBalloon(name="While On Battery"): p.
-        If this option is disabled, folding will pause when your machine is
-        running on battery power.
+      HelpBalloon(:name="$t('group.battery')")
+        p {{$t('group.batteryHelp')}}
 
       input(v-model="config.on_battery", type="checkbox",
-        title="Allow folding when machine is on battery")
+        :title="$t('group.batteryTitle')")
 
     .setting
-      HelpBalloon(name="Keep Awake"): p.
-        When enabled, this option prevents your machine from going to sleep
-        while folding is active and your machine is not on battery power.
+      HelpBalloon(:name="$t('group.keepAwake')")
+        p {{$t('group.keepAwakeHelp')}}
 
       input(v-model="config.keep_awake", type="checkbox",
-        title="Prevent system sleep when folding and not on battery")
+        :title="$t('group.keepAwakeTitle')")
 
   .setting(v-if="$util.version_less('8.5.6', version)")
-    HelpBalloon(name="Pin to Perf Cores")
-      p.
-        On CPUs with both performance and efficiency cores, such as recent
-        Intel, AMD and ARM processors, restrict folding to the performance
-        cores.  Some folding cores run much slower when their work is split
-        between fast and slow cores.
-      p.
-        This option has no effect on CPUs without efficiency cores, on macOS,
-        or if more CPUs are allocated than there are performance cores.
+    HelpBalloon(:name="$t('group.perfCores')")
+      p {{$t('group.perfCoresHelp1')}}
+      p {{$t('group.perfCoresHelp2')}}
 
     input(v-model="config.pin_to_perf_cores", type="checkbox",
-      title="Only run folding cores on performance CPU cores")
+      :title="$t('group.perfCoresTitle')")
 
 fieldset.settings.view-panel
   legend
-    HelpBalloon(name="Resource Usage"): p.
-      These settings control the usage of your machine's compute resources.
+    HelpBalloon(:name="$t('group.resourceUsage')")
+      p {{$t('group.resourceUsageHelp')}}
 
   .setting
-    HelpBalloon(name="CPUs")
-      p Choose how many CPU cores Folding@home should try to utilize.
-      p.
-        Reduce the number of CPUs allocated to folding if your system runs
-        too slow while Folding@home is running.  Set to the maximum to earn
-        the most points.  However, you may also consider reserving a few
-        CPUs if you are also doing GPU folding.  GPU folding may also need
-        some CPU power.
+    HelpBalloon(:name="$t('group.cpus')")
+      p {{$t('group.cpusHelp1')}}
+      p {{$t('group.cpusHelp2')}}
 
     .cpus-input
       input(v-model.number="config.cpus", :min="0", type="range",
         :max="cpus", v-if="0 < cpus")
-      span {{config.cpus}} of {{cpus}}
+      span {{$t('group.cpusOf', {cpus: config.cpus, total: cpus})}}
 
   .setting
-    HelpBalloon(name="GPUs")
-      p Choose which of your GPUs to run Folding@home on.
-      p.
-        Some GPUs are not supported by Folding@home either because they are
-        too old, too new, the necessary driver software is missing from your
-        computer or the GPU has known bugs that prevent folding from working
-        correctly.  If your GPU is not supported you will not be able to
-        enable it.
-
-      p Either CUDA, HIP, or OpenCL is required for folding.
-
+    HelpBalloon(:name="$t('group.gpus')")
+      p {{$t('group.gpusHelp1')}}
+      p {{$t('group.gpusHelp2')}}
+      p {{$t('group.gpusHelp3')}}
 
     table.gpus-input.view-table
       thead
         tr
-          th Description
-          th Enabled
+          th {{$t('group.description')}}
+          th {{$t('group.enabled')}}
 
       tbody
         tr.gpu-row(v-for="gpu in all_gpus",
           :class="{unsupported: !gpu.supported}",
           :title="gpu.supported ? `${gpu.id} ${gpu.description}` : \
-            'Unsupported GPU'")
+            $t('group.unsupportedGpu')")
           td.gpu-description {{gpu.description}}
 
           td.gpu-enabled
             input(v-if="gpu.supported", type="checkbox",
               v-model="config.gpus[gpu.id].enabled")
-            span(v-else) Unsupported
+            span(v-else) {{$t('group.unsupported')}}
 
 fieldset.settings.view-panel(v-if="advanced")
   legend
-    HelpBalloon(name="Advanced"): p.
-      These settings are for testing Folding@home.
+    HelpBalloon(:name="$t('group.advanced')")
+      p {{$t('group.advancedHelp')}}
 
   .setting
-    HelpBalloon(name="Beta Projects"): p.
-      Enable folding of beta projects.  Beta projects are in testing and may
-      fail and cause you to lose points.
+    HelpBalloon(:name="$t('group.beta')")
+      p {{$t('group.betaHelp')}}
 
     input(v-model="config.beta", type="checkbox",
-      title="Enable beta projects")
+      :title="$t('group.betaTitle')")
 
   .setting
-    HelpBalloon(name="Project Key"): p.
-      Project keys are used for internal testing of folding projects.
-      Unless you are specially instructed by a Folding@home researcher to
-      use a project key, leave this field set to zero.
+    HelpBalloon(:name="$t('group.projectKey')")
+      p {{$t('group.projectKeyHelp')}}
 
-    input(v-model="config.key", type="number", title="Project key",
+    input(v-model="config.key", type="number",
+      :title="$t('group.projectKeyTitle')",
       pattern="\\d+", @change="project_key_changed")
 
   .setting
-    HelpBalloon(name="Enable CUDA"): p.
-      Enable CUDA support.  Normally this should be left enabled.  Disabling
-      CUDA is used for testing purposes.
+    HelpBalloon(:name="$t('group.cuda')")
+      p {{$t('group.cudaHelp')}}
 
-    input(v-model="config.cuda", type="checkbox", title="Enable CUDA")
+    input(v-model="config.cuda", type="checkbox", :title="$t('group.cuda')")
 
   .setting
-    HelpBalloon(name="Enable HIP"): p.
-      Enable HIP support.  Normally this should be left enabled.  Disabling
-      HIP is used for testing purposes.
+    HelpBalloon(:name="$t('group.hip')")
+      p {{$t('group.hipHelp')}}
 
-    input(v-model="config.hip", type="checkbox", title="Enable HIP")
+    input(v-model="config.hip", type="checkbox", :title="$t('group.hip')")
 </template>
 
 <style lang="stylus">
