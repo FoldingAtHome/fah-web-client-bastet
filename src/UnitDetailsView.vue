@@ -34,7 +34,8 @@ export default {
   data() {
     return {
       loading: true,
-      credits: []
+      credits: [],
+      credits_error: ''
     }
   },
 
@@ -42,28 +43,62 @@ export default {
   computed: {
     unit() {return this.$machs.get_unit(this.unitID)},
     project() {return this.$projects.get(this.unit.project) || {}},
+
+    credits_path() {
+      let u = this.unit
+      if (!u || !u.project) return null
+      let coords = [u.project, u.run, u.clone, u.gen]
+      if (coords.some(v =>
+        !(typeof v == 'number' && Number.isFinite(v) && v >= 0) &&
+        !(typeof v == 'string' && v.trim())))
+        return null
+      let [p, r, c, g] = coords.map(v => encodeURIComponent(v))
+      return `/project/${p}/run/${r}/clone/${c}/gen/${g}`
+    },
   },
 
 
   watch: {
-    'unit.project'() {this.load_credits()}
+    credits_path: {
+      immediate: true,
+      handler(path, _old, onCleanup) {
+        this.load_credits(path, onCleanup)
+      }
+    }
   },
 
 
-  mounted() {this.load_credits()},
-
-
   methods: {
-    async load_credits() {
-      let u = this.unit
-      if (!u || !u.project) return
-      let path =
-        `/project/${u.project}/run/${u.run}/clone/${u.clone}/gen/${u.gen}`
-      this.credits = await this.$api.fetch({
-        path, expire: 10 * 60 * 1000,
-        action: 'Loading Work Unit logged credits'
-      })
-      this.loading = false
+    async load_credits(path, onCleanup) {
+      let active = true
+      if (onCleanup) onCleanup(() => {active = false})
+
+      this.credits = []
+      this.credits_error = ''
+
+      if (!path) {
+        this.loading = false
+        return
+      }
+
+      this.loading = true
+
+      try {
+        let credits = await this.$api.fetch({
+          path, expire: 10 * 60 * 1000,
+          action: 'Loading Work Unit logged credits',
+          error_cb: () => {if (!active) return false}
+        })
+        if (!active) return
+
+        if (Array.isArray(credits)) this.credits = credits
+        else this.credits_error = 'Unable to load logged credits'
+      } catch {
+        if (!active) return
+        this.credits_error = 'Failed to load logged credits'
+      } finally {
+        if (active) this.loading = false
+      }
     }
   }
 }
@@ -117,6 +152,8 @@ export default {
       legend Logged Credits
 
       div(v-if="loading") Loading...
+      div(v-else-if="credits_error") {{credits_error}}
+      div(v-else-if="!credits_path") Logged credits unavailable
       div(v-else-if="!credits.length") No credits logged
       template(v-else)
         table.view-table
