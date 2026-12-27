@@ -112,7 +112,8 @@ export default {
       let days = parseFloat(this.filter.days)
 
       return this.all_wus.filter(unit =>
-        filter_unit(this.filter, unit, 'machine'             ) &&
+        (this.filter.machine === 'Any' ||
+          this.filter.machine === ':' + unit.machine) &&
         filter_unit(this.filter, unit, 'project'             ) &&
         filter_unit(this.filter, unit, 'core'                ) &&
         filter_unit(this.filter, unit, 'os',       'os_title') &&
@@ -128,7 +129,15 @@ export default {
     },
 
 
-    machines()  {return unique_values(this.all_wus, 'machine')},
+    machines() {
+      return Array.from(new Set(this.all_wus.map(unit => String(unit.machine))))
+        .sort()
+        .map(name => ({
+          value: ':' + name,
+          label: name === 'Any' || name.startsWith('"')
+            ? JSON.stringify(name) : name,
+        }))
+    },
     projects()  {return unique_values(this.all_wus, 'project')},
     cores()     {return unique_values(this.all_wus, 'core')},
     oses()      {return unique_values(this.all_wus, 'os_title')},
@@ -232,7 +241,7 @@ export default {
           td
             select(v-model="filter.machine")
               option(value="Any") Any
-              option(v-for="machine in machines", :value="machine") {{machine}}
+              option(v-for="m in machines", :key="m.value", :value="m.value") {{m.label}}
 
           td
             select(v-model="filter.project")
