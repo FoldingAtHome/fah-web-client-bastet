@@ -143,9 +143,6 @@ export default {
       .team-logo
         max-height 48px
 
-      .team-name
-        white-space nowrap
-
     .charts-view
       height 50px
 
