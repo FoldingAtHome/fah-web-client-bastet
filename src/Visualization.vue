@@ -505,8 +505,8 @@ export default {
 
         initialZ *= wDims.height / wDims.width / 1.5
 
-        this.zoom_min = maxDim / 2.
-        this.zoom_max = initialZ * 16
+        this.zoom_min = Math.max(this.camera.near * 2, Math.min(maxDim / 10, 0.5))
+        this.zoom_max = Math.max(initialZ * 16, this.zoom_min * 16)
 
         this.camera.position.z = initialZ
       }
