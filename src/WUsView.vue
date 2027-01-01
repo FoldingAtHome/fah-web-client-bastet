@@ -169,7 +169,7 @@ export default {
         if (isFinite(end) && (!last || last < end)) last = end
       }
 
-      if (!count) return {}
+      if (!count) return {credit: 0}
 
       let period = 0
       let days   = parseFloat(this.filter.days)
@@ -191,7 +191,8 @@ export default {
 
 
     credit_estimated_sum() {
-      return Math.round(this.historical_stats.credit).toLocaleString()
+      let credit = this.historical_stats.credit
+      return (isFinite(credit) ? Math.round(credit) : 0).toLocaleString()
     },
   },
 
